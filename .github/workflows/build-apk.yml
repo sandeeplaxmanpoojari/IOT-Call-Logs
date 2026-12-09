@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Release APK
 
 on:
   push:
@@ -18,7 +18,9 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install dependencies and sync Capacitor (if package.json exists)
+      - name: Install dependencies and sync Capacitor
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
         run: |
           if [ -f "package.json" ]; then
             npm install --no-audit --no-fund
@@ -36,14 +38,38 @@ jobs:
         working-directory: ./android
         run: chmod +x ./gradlew
 
-      - name: Build Debug APK
+      - name: Build Unsigned Release APK
         working-directory: ./android
         env:
           ORG_GRADLE_JVMARGS: "-Xmx3g -XX:MaxMetaspaceSize=512m"
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Upload APK
+      - name: Align and Sign Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          PASS="${KEYSTORE_PASSWORD:-Sande3p2026Dec}"
+          keytool -genkeypair -v \
+            -storetype PKCS12 \
+            -keystore calldesk-release.jks \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias calldesk \
+            -storepass "$PASS" \
+            -keypass "$PASS" \
+            -dname "CN=Sandeep Poojari, OU=Dev, O=CallDesk, L=Mumbai, ST=Maharashtra, C=IN"
+          BUILD_TOOLS=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks calldesk-release.jks --ks-key-alias calldesk --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out CallDesk-release-signed.apk aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose CallDesk-release-signed.apk
+          rm -f aligned.apk
+
+      - name: Upload Signed Release APK and Keystore
         uses: actions/upload-artifact@v5
         with:
-          name: app-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: CallDesk-release-signed-apk
+          path: |
+            CallDesk-release-signed.apk
+            calldesk-release.jks

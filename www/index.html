@@ -66,7 +66,23 @@ header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid 
 .top{position:relative;z-index:3}
 .av{width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;letter-spacing:.5px;font-size:15px}
 .top>.ib{width:44px;height:44px;border-radius:12px}
-.cx{flex:0 0 auto;max-width:calc(100% - 112px)}
+.cx{flex:0 0 auto;max-width:calc(100% - 150px)}
+/* FACTORY BADGE: dark base melting into the factory colour */
+.fx{flex:0 0 auto}
+.av.fac{width:auto;min-width:44px;height:44px;padding:0 11px;border:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;letter-spacing:0;
+ background:var(--fg,#0f172a);box-shadow:0 6px 14px -6px var(--fs,rgba(15,23,42,.45)),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .15s}
+.av.fac:active{transform:scale(.97)}
+.av.fac .fc{font-size:14px;font-weight:800;letter-spacing:.6px;line-height:1;white-space:nowrap}
+.av.fac .fc i{font-style:normal;font-weight:600;opacity:.72;letter-spacing:.4px}
+.av.fac .fn{font-size:8.5px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;opacity:.75;line-height:1;display:flex;align-items:center;gap:3px;white-space:nowrap}
+.av.fac.none{--fg:#0f172a}
+.fxmenu:before{left:22px!important}
+.fxi .cxm{background:var(--fg)!important;color:#fff!important;font-size:10.5px!important;letter-spacing:.3px;width:46px!important}
+.fxi.on{background:linear-gradient(90deg,#f1f5f9,#fff)}
+.fxi.on:before{background:var(--fc)!important}
+.fxi.on .ck{background:var(--fc);border-color:var(--fc)}
+.fpill{color:#fff;background:var(--fg);letter-spacing:.4px}
+.facnote{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#f1f5f9;border:1px solid var(--line);color:#334155;font-size:13px;font-weight:600}
 .top>.ib{margin-left:auto}
 .cxt{display:grid}
 .cxt b,.cxt .sz{grid-column:1;font-size:15px;font-weight:600;letter-spacing:-.2px;white-space:nowrap}
@@ -169,7 +185,7 @@ main{padding:12px 14px}
 /* PEOPLE (admin) */
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .prow .pi{flex:1;min-width:0}.prow .pi b{display:block;font-size:14.5px}.prow .pi small{display:block;font-size:12px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
-.prow .pa{display:flex;gap:6px;width:100%}
+.prow .pa{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .prow select{width:auto;flex:1;height:36px;font-size:13.5px;border-radius:10px;padding:0 30px 0 10px;background-position:right 10px center}
 .pbtn{height:36px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .pbtn.red{color:var(--crit)}
@@ -267,7 +283,10 @@ nav.noadd{grid-template-columns:repeat(4,1fr)}
 <section id="app" class="hide">
  <header>
   <div class="top">
-   <div class="av" id="av"></div>
+   <div class="fx" id="fx">
+    <button class="av fac" id="av" onclick="facTap()" aria-haspopup="listbox"></button>
+    <div class="cxmenu fxmenu" id="fxMenu" role="listbox"></div>
+   </div>
    <div class="cx" id="cx">
     <button class="cxb" id="cxBtn" onclick="toggleCx()" aria-haspopup="listbox" aria-expanded="false">
      <span class="cxm" id="cxMono">◎</span>
@@ -279,7 +298,7 @@ nav.noadd{grid-template-columns:repeat(4,1fr)}
    </div>
    <button class="ib" onclick="openS('menuSheet')" aria-label="Menu">☰<span class="sdot hide" id="sdot"></span></button>
   </div>
-  <div class="cxbg" id="cxBg" onclick="toggleCx(false)"></div>
+  <div class="cxbg" id="cxBg" onclick="toggleCx(false);toggleFx(false)"></div>
   <div class="stats" id="stats">
    <button class="stat" data-s="Open"><b id="sOpen">0</b><small>Open</small></button>
    <button class="stat" data-s="In Progress"><b id="sWip">0</b><small>In progress</small></button>
@@ -292,7 +311,7 @@ nav.noadd{grid-template-columns:repeat(4,1fr)}
    <button class="ib mgr" onclick="openS('filtSheet')" aria-label="Filters">⚲<span class="dot hide" id="fDot"></span></button>
   </div>
  </header>
- <main><div id="resBanner" class="hide" style="margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:13px;font-weight:600"></div><div class="sec"><span id="secT">Active calls</span><span id="secN"></span></div><div id="list"></div></main>
+ <main><div id="facNote" class="facnote hide"></div><div id="resBanner" class="hide" style="margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:13px;font-weight:600"></div><div class="sec"><span id="secT">Active calls</span><span id="secN"></span></div><div id="list"></div></main>
  <nav id="nav">
   <button class="nv on" data-t="Active"><i>◉</i>Active</button>
   <button class="nv" data-t="Open"><i>○</i>Open</button>
@@ -381,7 +400,8 @@ nav.noadd{grid-template-columns:repeat(4,1fr)}
   <div class="apbox" style="border-color:var(--line);margin-top:12px">
    <b>Add a person</b>
    <div class="grid2"><div><label>Name</label><input id="apName" placeholder="e.g. Kuldeep" autocomplete="off"></div>
-    <div><label>Role</label><select id="apRole" onchange="$('apCatBox').classList.toggle('hide',this.value!=='User')"><option>User</option><option>Assignee</option><option>Manager</option><option>Admin</option></select></div></div>
+    <div><label>Role</label><select id="apRole" onchange="$('apCatBox').classList.toggle('hide',this.value!=='User');$('apFacBox').classList.toggle('hide',this.value==='Admin')"><option>User</option><option>Assignee</option><option>Manager</option><option>Admin</option></select></div></div>
+   <div id="apFacBox"><label>Factory</label><select id="apFac"></select></div>
    <div class="grid2"><div><label>Login ID</label><input id="apId" placeholder="e.g. kuldeep" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div>
     <div><label>Password</label><input id="apPw" placeholder="6+ characters" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
    <div id="apCatBox"><label>Categories <span style="text-transform:none;font-weight:400">(optional — leave empty for all)</span></label><input id="apCats" placeholder="e.g. Conversion, Tag-Perso"></div>
@@ -420,6 +440,7 @@ function setupNative(){
  const SB=NP("SystemBars");if(SB){SB.setStyle({style:"LIGHT",bar:"StatusBar"}).catch(()=>{});SB.setStyle({style:"LIGHT",bar:"NavigationBar"}).catch(()=>{})}
  const A=NP("App");
  if(A)A.addListener("backButton",()=>{
+  if($("fx").classList.contains("open"))return toggleFx(false);
   if($("cx").classList.contains("open"))return toggleCx(false);
   const open=[...document.querySelectorAll(".sheet.on")];
   if(open.length)return closeS(open[open.length-1].id);
@@ -461,8 +482,21 @@ const overdue=c=>c.status!=="Resolved"&&Date.now()>due(c);
 const isAdm=()=>me&&me.role==="Admin",isObs=()=>me&&me.role==="Manager",seeAll=()=>isAdm()||isObs(),isTop=c=>!!(c&&c.top)&&c.status!=="Resolved";
 const sCls=s=>"s-"+s.split(" ").pop();
 const asList=v=>v?Object.values(v):[];
+/* FACTORIES — code shown on the badge, name, and its gradient */
+const FACTORIES=[
+ {code:"BLR",name:"Bengaluru",c:"#7c3aed",g:"linear-gradient(135deg,#0f172a 0%,#312e81 55%,#7c3aed 100%)"},
+ {code:"CHN",name:"Chennai",  c:"#0891b2",g:"linear-gradient(135deg,#0f172a 0%,#134e4a 55%,#0891b2 100%)"},
+ {code:"NAG",name:"Nagpur",   c:"#ea580c",g:"linear-gradient(135deg,#0f172a 0%,#7c2d12 55%,#ea580c 100%)"},
+ {code:"KUN",name:"Kundli",   c:"#2563eb",g:"linear-gradient(135deg,#0f172a 0%,#1e3a8a 55%,#2563eb 100%)"}];
+const facInfo=code=>FACTORIES.find(f=>f.code===code)||null;
+const facLabel=code=>code?code+"-IOT":"No factory";
+let adminFac=localStorage.getItem("mcd_fac")||"";
+const curFac=()=>isAdm()?adminFac:((me&&me.fac)||"");
+const facOK=c=>!c.fac||c.fac===curFac();
+const asgFor=(fac,keep)=>db.assignees.filter(a=>!fac||!a.fac||a.fac===fac||a.name===keep);
+const facPill=code=>{const f=facInfo(code);return f?`<span class="pill fpill" style="--fg:${f.g}">${facLabel(code)}</span>`:""};
 function deriveLists(){
- const R=Object.entries(db.roles||{}).map(([uid,r])=>({uid,name:r.name||"",role:r.role,login:r.login||"",cats:asList(r.cats)})).sort((a,b)=>a.name.localeCompare(b.name));
+ const R=Object.entries(db.roles||{}).map(([uid,r])=>({uid,name:r.name||"",role:r.role,login:r.login||"",cats:asList(r.cats),fac:r.fac||""})).sort((a,b)=>a.name.localeCompare(b.name));
  db.people=R;db.assignees=R.filter(r=>r.role==="Assignee");db.users=R.filter(r=>r.role==="User");db.managers=R.filter(r=>r.role==="Manager")}
 deriveLists();
 
@@ -568,7 +602,7 @@ async function pull(){
  db.roles=d.roles||{};deriveLists();
  if(me){const r=db.roles[me.uid];
   if(!r){endSession("Your access was removed — ask the admin");return false}
-  const nm={uid:me.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||""};
+  const nm={uid:me.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||"",fac:r.fac||""};
   if(JSON.stringify(nm)!==JSON.stringify(me)){me=nm;localStorage.setItem(ME_KEY,JSON.stringify(me));start()}}
  const rc=d.calls||{},S=snap.calls,L=Object.fromEntries(db.calls.map(c=>[c.id,c])),out=[];
  const fresh=snap.init?Object.keys(rc).filter(id=>!L[id]&&S[id]===undefined):[];
@@ -638,7 +672,7 @@ function busy(b,on,label){b.disabled=on;b.textContent=label}
 function showSetup(on){$("loginForm").classList.toggle("hide",on);$("setupForm").classList.toggle("hide",!on);$("lErr").textContent="";$("suErr").textContent=""}
 function enterApp(r,id){
  localStorage.setItem("mcd_lastid",id);
- me={uid:auth.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||id};localStorage.setItem(ME_KEY,JSON.stringify(me));
+ me={uid:auth.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||id,fac:r.fac||""};localStorage.setItem(ME_KEY,JSON.stringify(me));
  db.calls=[];snap=blankSnap();persist();persistSnap();
  start();setSync("sync");requestPull();startStream()}
 async function doLogin(){
@@ -688,20 +722,22 @@ async function changePw(){
 function initials(n){const w=String(n||"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"";return(w.length>1?w[0][0]+w[w.length-1][0]:w[0][0]).toUpperCase()}
 function start(){
  $("login").classList.add("hide");$("app").classList.remove("hide");
- $("av").textContent=initials(me.name);
+ renderFac();
  $("whoN").textContent=me.name;
- $("whoR").textContent=me.role==="User"?(myCats()?"User · "+myCats().join(", "):"User · my calls"):me.role==="Assignee"?"Assignee · calls requested to me":me.role==="Admin"?"Admin · full access":"Manager · view only";
+ $("whoR").textContent=me.role==="User"?(myCats()?"User · "+myCats().join(", "):"User · my calls"):me.role==="Assignee"?"Assignee · calls requested to me":me.role==="Admin"?"Admin · all factories":"Manager · view only";
+ if(me.role!=="Admin")$("whoR").textContent+=" · "+(facInfo(me.fac)?facInfo(me.fac).name:"no factory set");
  document.querySelectorAll(".mgr").forEach(e=>e.classList.toggle("hide",!seeAll()));document.querySelectorAll(".adm").forEach(e=>e.classList.toggle("hide",!isAdm()));
  const canAdd=me.role==="User"||isAdm();
  $("addBtn").classList.toggle("hide",!canAdd);$("nav").classList.toggle("noadd",!canAdd);
  cat="";fillLists();render();
+ if(isAdm()&&!facInfo(adminFac))setTimeout(()=>toggleFx(true),250);   /* admin picks a factory first */
 }
 function myCats(){
  if(!me||me.role!=="User"||!me.cats||!me.cats.length)return null;
  const m=db.cats.filter(c=>me.cats.some(x=>same(x,c)));return m.length?m:null;
 }
 function catOpts(){const m=myCats();return m?(m.length===1?m:[""].concat(m)):[""].concat(db.cats)}
-function visible(){return db.calls.filter(c=>seeAll()||(me.role==="User"?(myCats()?myCats().includes(c.cat):same(c.logger,me.name)):same(c.assign,me.name)))}
+function visible(){return db.calls.filter(c=>facOK(c)&&(seeAll()||(me.role==="User"?(myCats()?myCats().includes(c.cat):same(c.logger,me.name)):same(c.assign,me.name))))}
 function fillLists(){
  renderCx();
  const users=[...new Set(db.users.map(u=>u.name).concat(db.calls.map(c=>c.logger)))].sort();
@@ -738,6 +774,8 @@ function render(){
    ${isTop(c)?`<div class="topband"><span><span class="tpdot"></span>Immediate response needed</span><span class="by">Flagged by <b>${esc(c.top.by)}</b></span></div>`:""}
   </div>`}).join(""):`<div class="empty"><i>📭</i>No calls here${(me.role==="User"||isAdm())?"<br>Tap ＋ to log a new call":""}</div>`;
  const need=me.role==="Assignee"?V.filter(c=>c.status!=="Resolved"&&!c.resBy).length:0;
+ const fn=!isAdm()&&!facInfo(me.fac)?"Your factory isn't set yet — ask the admin to set it in Settings › People":isAdm()&&!facInfo(adminFac)?"Choose a factory — tap the badge at top left":"";
+ $("facNote").classList.toggle("hide",!fn);$("facNote").textContent=fn;
  $("resBanner").classList.toggle("hide",!need);$("resBanner").textContent=need?`⏰ ${need} call${need>1?"s need":" needs"} your resolution date — tap a call and enter the date`:"";
  const A=V.filter(c=>c.status!=="Resolved");
  $("sOpen").textContent=A.filter(c=>c.status==="Open").length;
@@ -768,12 +806,30 @@ function renderCx(){
    <span class="cxm">${c?esc(c[0].toUpperCase()):"◎"}</span><span class="nm">${c?esc(c):"ALL"}</span>
    <span class="ct">${n(c)}</span><span class="ck"></span></button>`).join("");
 }
+function renderFac(){
+ const code=curFac(),f=facInfo(code),av=$("av");
+ av.classList.toggle("none",!f);av.style.setProperty("--fg",f?f.g:"#0f172a");av.style.setProperty("--fs",f?f.c+"99":"rgba(15,23,42,.45)");
+ av.innerHTML=f?`<span class="fc">${code}<i>-IOT</i></span><span class="fn">${esc(f.name)}${isAdm()?' <svg width="7" height="5" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>':""}</span>`
+  :`<span class="fc">${isAdm()?"SELECT":"—"}</span><span class="fn">${isAdm()?"Factory ▾":"No factory"}</span>`;
+ av.setAttribute("aria-label",f?"Factory: "+f.name:"Factory not set");
+ if(!isAdm())return;
+ const A=db.calls.filter(c=>c.status!=="Resolved");
+ $("fxMenu").innerHTML='<div class="cxh">Work in factory</div>'+FACTORIES.map(x=>
+  `<button class="cxi fxi ${x.code===code?"on":""}" role="option" data-f="${x.code}" style="--fg:${x.g};--fc:${x.c}"><span class="cxm">${x.code}</span><span class="nm">${esc(x.name)}<small style="display:block;font-size:11.5px;font-weight:500;color:var(--mute)">${facLabel(x.code)}</small></span><span class="ct">${A.filter(c=>c.fac===x.code).length}</span><span class="ck"></span></button>`).join("")}
+function facTap(){if(isAdm())toggleFx();else{const f=facInfo(me.fac);toast(f?"Your factory: "+f.name+" ("+facLabel(f.code)+")":"Your factory isn't set — ask the admin")}}
+function toggleFx(f){
+ if(!isAdm())f=false;
+ const o=f===undefined?!$("fx").classList.contains("open"):f;
+ if(o){toggleCx(false);renderFac()}
+ $("fx").classList.toggle("open",o);$("fxMenu").style.cssText=o?"opacity:1;transform:none;pointer-events:auto":"";
+ $("cxBg").classList.toggle("on",o||$("cx").classList.contains("open"))}
+$("fxMenu").addEventListener("click",e=>{const b=e.target.closest(".fxi");if(!b)return;adminFac=b.dataset.f;localStorage.setItem("mcd_fac",adminFac);toggleFx(false);cat="";renderFac();fillLists();render();toast("Now working in "+facInfo(adminFac).name)});
 function toggleCx(f){
  const o=f===undefined?!$("cx").classList.contains("open"):f;
  $("cx").classList.toggle("open",o);$("cxBg").classList.toggle("on",o);$("cxBtn").setAttribute("aria-expanded",o);
 }
 $("cxMenu").addEventListener("click",e=>{const b=e.target.closest(".cxi");if(!b)return;cat=b.dataset.c;toggleCx(false);render()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleCx(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){toggleCx(false);toggleFx(false)}});
 
 
 /* SHEETS */
@@ -783,9 +839,10 @@ document.querySelectorAll(".sheet").forEach(s=>s.onclick=e=>{if(e.target===s)clo
 
 /* APPROVAL */
 function apStrip(c){
- if(!c.approval||c.approval==="Approved")return"";
+ const nf=!c.fac&&isAdm()?'<div class="ap-line" style="background:#f1f5f9;color:#475569">⚠ No factory — open the call › Edit details to set it</div>':"";
+ if(!c.approval||c.approval==="Approved")return nf;
  const t={Pending:"⏳ Awaiting admin approval",Approved:"✓ Entered in books"+(c.apBy?" · "+esc(c.apBy):""),Rejected:"✕ Rejected"+(c.apBy?" by "+esc(c.apBy):"")}[c.approval];
- return`<div class="ap-line ap-${c.approval}">${t}</div>`}
+ return nf+`<div class="ap-line ap-${c.approval}">${t}</div>`}
 function toggleAp(){nApv=!nApv;$("nAp").classList.toggle("on",nApv)}
 function apDecide(v,text,note){if(!isAdm()&&!(v==="Pending"&&me&&me.role==="User"))return;cur.approval=v;cur.apBy=v==="Pending"?"":me.name;cur.apAt=v==="Pending"?null:Date.now();cur.apNote=note||"";sys(text);commit()}
 function apApprove(){apDecide("Approved",`Approved by ${me.name} — entered into books`)}
@@ -810,6 +867,7 @@ function segBuild(id,items,set){
 document.querySelectorAll("#nPri button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nPri button").forEach(x=>x.classList.remove("on"));b.classList.add("on");pri=b.dataset.p;slaHint()});
 function slaHint(){$("slaHint").textContent=`Target fix time: ${SLA[pri]<24?SLA[pri]+" hours":SLA[pri]/24+" day(s)"}`}
 function openNew(){
+ if(isAdm()&&!facInfo(adminFac)){toast("Choose a factory first");return toggleFx(true)}
  ["nTitle","nDesc","nLoc","nPhone"].forEach(i=>$(i).value="");
  const hasM=db.machines.length>0;$("nLocSel").classList.toggle("hide",!hasM);$("nLoc").classList.toggle("hide",hasM);
  $("nLocSel").innerHTML='<option value="">Select machine…</option>'+db.machines.map(m=>`<option>${esc(m)}</option>`).join("");$("nLocSel").value="";nCat="";nAsg="";nApv=!isAdm();$("nAp").classList.toggle("on",nApv);
@@ -817,7 +875,7 @@ function openNew(){
  const mc=myCats()||db.cats;
  if(mc.length===1){nCat=mc[0];$("nCatBox").classList.add("hide");$("nCatAuto").classList.remove("hide");$("nCatTxt").value=mc[0]}
  else{$("nCatBox").classList.remove("hide");$("nCatAuto").classList.add("hide");$("nCat").className="seg "+(mc.length===2?"c2":"c3");segBuild("nCat",mc,v=>nCat=v)}
- $("nAsgSel").innerHTML='<option value="">Select who to request…</option>'+db.assignees.map(a=>`<option>${esc(a.name)}</option>`).join("");$("nAsgSel").value="";
+ $("nAsgSel").innerHTML='<option value="">Select who to request…</option>'+asgFor(curFac()).map(a=>`<option>${esc(a.name)}</option>`).join("");$("nAsgSel").value="";
  slaHint();openS("newSheet");
 }
 async function saveNew(){
@@ -827,10 +885,10 @@ async function saveNew(){
  if(!nAsg)return toast("Choose who to request");if(!lg)return toast("Enter the name of the user");
  if(syncUrl)await pull();
  const now=Date.now();
- const c={id:"c"+now,no:++db.seq,cat:nCat,title:t,desc:$("nDesc").value.trim(),loc:locVal(),
+ const c={id:"c"+now,no:++db.seq,fac:curFac()||null,cat:nCat,title:t,desc:$("nDesc").value.trim(),loc:locVal(),
   logger:lg,phone:$("nPhone").value.trim(),assign:nAsg,priority:pri,status:"Open",created:now,updated:now,resolvedAt:null,resBy:null,
   approval:nApv?"Pending":null,apBy:"",apAt:null,apNote:"",
-  log:[{by:me.name,role:me.role,at:now,sys:true,text:`Call logged · ${nCat} · ${pri} · requested to ${nAsg}`+(nApv?" · sent for admin approval":"")}]};
+  log:[{by:me.name,role:me.role,at:now,sys:true,text:`Call logged · ${curFac()?facLabel(curFac())+" · ":""}${nCat} · ${pri} · requested to ${nAsg}`+(nApv?" · sent for admin approval":"")}]};
  db.calls.push(c);save();closeS("newSheet");fillLists();render();toast(`Call #${c.no} sent to ${nAsg}`);
 }
 
@@ -859,7 +917,7 @@ function drawDet(){
  </div>
  ${mgr?`<button class="btn ghost" style="margin-top:10px" onclick="startEdit()">✎ Edit details</button>`:""}`;
  $("det").innerHTML=`
- <div class="r1" style="margin-top:12px;flex-wrap:wrap"><span class="pill cat">${esc(c.cat)}</span>${isTop(c)?'<span class="pill tp"><span class="tpdot"></span>Top priority</span>':`<span class="pill p-${c.priority}">${c.priority}</span>`}<span class="pill ${sCls(c.status)}">${c.status}</span>${od?'<span class="pill p-Critical">Overdue</span>':""}</div>
+ <div class="r1" style="margin-top:12px;flex-wrap:wrap">${facPill(c.fac)}<span class="pill cat">${esc(c.cat)}</span>${isTop(c)?'<span class="pill tp"><span class="tpdot"></span>Top priority</span>':`<span class="pill p-${c.priority}">${c.priority}</span>`}<span class="pill ${sCls(c.status)}">${c.status}</span>${od?'<span class="pill p-Critical">Overdue</span>':""}</div>
  ${topBlk}${topBtn}
  ${blk}
  ${apb}
@@ -867,7 +925,7 @@ function drawDet(){
  ${statusCtl}
  ${mgr?`<div class="grid2">
   <div><label>Priority</label><select onchange="setField('priority',this.value)">${Object.keys(PR).map(p=>`<option ${c.priority===p?"selected":""}>${p}</option>`).join("")}</select></div>
-  <div><label>Reassign</label><select onchange="setField('assign',this.value)">${db.assignees.map(a=>`<option ${c.assign===a.name?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+  <div><label>Reassign</label><select onchange="setField('assign',this.value)">${asgFor(c.fac,c.assign).map(a=>`<option ${c.assign===a.name?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
  </div>`:""}
  <label>Correspondence</label>
  <div>${c.log.map(m=>`<div class="msg ${m.sys?"sys":""}"><div class="h"><b>${esc(m.by)}</b><small>${m.role||""} · ${fmt(m.at)}</small></div><p>${esc(m.text)}</p></div>`).join("")}</div>
@@ -876,7 +934,8 @@ function drawDet(){
 
 function editForm(c){
  const cats=db.cats.includes(c.cat)?db.cats:[c.cat,...db.cats];
- return`<label>Category</label><select id="eCat">${cats.map(k=>`<option ${k===c.cat?"selected":""}>${esc(k)}</option>`).join("")}</select>
+ return`<label>Factory</label><select id="eFac">${c.fac?"":'<option value="">— Not set —</option>'}${FACTORIES.map(f=>`<option value="${f.code}" ${f.code===c.fac?"selected":""}>${f.name} (${facLabel(f.code)})</option>`).join("")}</select>
+ <label>Category</label><select id="eCat">${cats.map(k=>`<option ${k===c.cat?"selected":""}>${esc(k)}</option>`).join("")}</select>
  <label>Issue</label><input id="eTitle" value="${esc(c.title)}">
  <label>Details</label><textarea id="eDesc" rows="3">${esc(c.desc)}</textarea>
  <div class="grid2"><div><label>Machine name</label>${db.machines.length?`<select id="eLoc">${machineOpts(c.loc).map(m=>`<option ${m===c.loc?"selected":""}>${esc(m)}</option>`).join("")}</select>`:`<input id="eLoc" value="${esc(c.loc)}">`}</div><div><label>Contact</label><input id="ePhone" type="tel" inputmode="tel" value="${esc(c.phone)}"></div></div>
@@ -886,10 +945,10 @@ function editForm(c){
 function startEdit(){editing=true;drawDet()}
 function cancelEdit(){editing=false;drawDet()}
 async function saveEdit(approve){if(!isAdm())return;
- const v={cat:$("eCat").value,title:$("eTitle").value.trim(),desc:$("eDesc").value.trim(),loc:$("eLoc").value.trim(),phone:$("ePhone").value.trim(),logger:$("eLogger").value.trim()};
+ const v={fac:$("eFac").value,cat:$("eCat").value,title:$("eTitle").value.trim(),desc:$("eDesc").value.trim(),loc:$("eLoc").value.trim(),phone:$("ePhone").value.trim(),logger:$("eLogger").value.trim()};
  if(!v.title)return toast("Issue can't be empty");if(!v.logger)return toast("Logged by can't be empty");
  if(syncUrl)await pull();
- const lab={cat:"Category",title:"Issue",desc:"Details",loc:"Machine name",phone:"Contact",logger:"Logged by"},cut=t=>t.length>40?t.slice(0,40)+"…":(t||"(blank)"),ch=[];
+ const lab={fac:"Factory",cat:"Category",title:"Issue",desc:"Details",loc:"Machine name",phone:"Contact",logger:"Logged by"},cut=t=>t.length>40?t.slice(0,40)+"…":(t||"(blank)"),ch=[];
  for(const k of Object.keys(v)){if((cur[k]||"")!==v[k]){ch.push(`${lab[k]}: ${cut(cur[k]||"")} → ${cut(v[k])}`);cur[k]=v[k]}}
  editing=false;
  if(ch.length)sys("Edited by "+me.name+" — "+ch.join("; "));
@@ -915,12 +974,13 @@ function commit(){save();drawDet();fillLists();render();toast("Saved")}
 function delCall(){if(!isAdm())return;if(!confirm("Delete call #"+cur.no+"?"))return;db.calls=db.calls.filter(c=>c!==cur);save();closeS("detSheet");fillLists();render()}
 
 /* SETTINGS / EXPORT */
-function openSet(){$("setSync").value=syncUrl;updateSyncText();$("setCat").value=db.cats.join("\n");$("setMach").value=db.machines.join("\n");$("apCatBox").classList.toggle("hide",$("apRole").value!=="User");renderPeople();openS("setSheet");requestPull()}
+function openSet(){$("setSync").value=syncUrl;updateSyncText();$("setCat").value=db.cats.join("\n");$("setMach").value=db.machines.join("\n");$("apCatBox").classList.toggle("hide",$("apRole").value!=="User");$("apFacBox").classList.toggle("hide",$("apRole").value==="Admin");
+ $("apFac").innerHTML='<option value="">Choose factory…</option>'+FACTORIES.map(f=>`<option value="${f.code}">${f.code} · ${f.name}</option>`).join("");$("apFac").value=facInfo(adminFac)?adminFac:"";renderPeople();openS("setSheet");requestPull()}
 const ROLE_ORDER={Admin:0,Manager:1,Assignee:2,User:3};
 function renderPeople(){
  const P=[...db.people].sort((a,b)=>(ROLE_ORDER[a.role]??9)-(ROLE_ORDER[b.role]??9)||a.name.localeCompare(b.name));
- $("pplList").innerHTML=P.length?P.map(p=>`<div class="prow"><div class="pi"><b>${esc(p.name)}</b><small>${esc(p.role)} · login: ${esc(p.login||"—")}${p.role==="User"?" · "+(p.cats.length?esc(p.cats.join(", ")):"all categories"):""}</small></div>`+
-  (p.uid===me.uid?'<span class="pme">You</span>':`<div class="pa"><select onchange="setPersonRole('${p.uid}',this.value)">${Object.keys(ROLE_ORDER).map(r=>`<option ${r===p.role?"selected":""}>${r}</option>`).join("")}</select>${p.role==="User"?`<button class="pbtn" onclick="editPersonCats('${p.uid}')">Categories</button>`:""}<button class="pbtn red" onclick="removePerson('${p.uid}')">Remove</button></div>`)+
+ $("pplList").innerHTML=P.length?P.map(p=>`<div class="prow"><div class="pi"><b>${esc(p.name)}</b><small>${esc(p.role)}${p.role!=="Admin"?" · "+(facInfo(p.fac)?facLabel(p.fac):"⚠ no factory"):""} · login: ${esc(p.login||"—")}${p.role==="User"?" · "+(p.cats.length?esc(p.cats.join(", ")):"all categories"):""}</small></div>`+
+  (p.uid===me.uid?'<span class="pme">You</span>':`<div class="pa"><select onchange="setPersonRole('${p.uid}',this.value)">${Object.keys(ROLE_ORDER).map(r=>`<option ${r===p.role?"selected":""}>${r}</option>`).join("")}</select>${p.role!=="Admin"?`<select onchange="setPersonFac('${p.uid}',this.value)">${p.fac?"":'<option value="">Factory…</option>'}${FACTORIES.map(f=>`<option value="${f.code}" ${f.code===p.fac?"selected":""}>${f.code} · ${f.name}</option>`).join("")}</select>`:""}${p.role==="User"?`<button class="pbtn" onclick="editPersonCats('${p.uid}')">Categories</button>`:""}<button class="pbtn red" onclick="removePerson('${p.uid}')">Remove</button></div>`)+
   `</div>`).join(""):'<div class="hint">No one added yet</div>'}
 function catsFrom(txt){const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,""),out=[];
  for(const r of String(txt||"").split(",").map(x=>x.trim()).filter(Boolean)){const f=db.cats.find(k=>norm(k)===norm(r));if(!f)return{bad:r};if(!out.includes(f))out.push(f)}return out}
@@ -929,10 +989,11 @@ async function addPerson(){
  const name=$("apName").value.trim(),role=$("apRole").value,id=cleanId($("apId").value),pw=$("apPw").value;
  if(!name)return toast("Enter the person's name");if(!id)return toast("Enter a login ID");if(pw.length<6)return toast("Password must be at least 6 characters");
  const cats=role==="User"?catsFrom($("apCats").value):[];if(cats.bad)return toast("Unknown category: "+cats.bad);
+ const fac=role==="Admin"?"":$("apFac").value;if(role!=="Admin"&&!fac)return toast("Choose the person's factory");
  const b=$("apBtn");busy(b,true,"Adding…");
  try{
   const j=await authPost("/accounts:signUp",{email:loginEmail(id),password:pw,returnSecureToken:true});
-  const r={name,role,login:id};if(cats.length)r.cats=cats;
+  const r={name,role,login:id};if(cats.length)r.cats=cats;if(fac)r.fac=fac;
   try{await fj("PUT",r,"/roles/"+j.localId)}
   catch(e){await authPost("/accounts:delete",{idToken:j.idToken}).catch(()=>{});throw new Error(e.status===401?"Only an admin can add people":"Couldn't save — check the internet and try again")}
   db.roles[j.localId]=r;deriveLists();persist();renderPeople();fillLists();
@@ -940,6 +1001,10 @@ async function addPerson(){
   toast(`${name} added · login ID: ${id}`);
  }catch(e){toast(authMsg(e.message||String(e)))}
  finally{busy(b,false,"Add person")}}
+async function setPersonFac(uid,fac){
+ if(!isAdm()||!db.roles[uid]||!fac)return;
+ try{await fj("PATCH",{fac},"/roles/"+uid);db.roles[uid].fac=fac;deriveLists();persist();renderPeople();fillLists();toast(db.roles[uid].name+" → "+facInfo(fac).name)}
+ catch(e){toast("Couldn't change the factory");renderPeople()}}
 async function setPersonRole(uid,role){
  if(!isAdm()||!db.roles[uid])return;
  try{await fj("PATCH",{role},"/roles/"+uid);db.roles[uid].role=role;deriveLists();persist();renderPeople();fillLists();toast(db.roles[uid].name+" is now "+role)}
@@ -965,8 +1030,8 @@ async function saveSet(){
  toast(syncState==="ok"?"Settings saved & shared":"Saved — will share when back online")}
 function wipe(){if(confirm(syncUrl?"Delete ALL calls for everyone, on every device?":"Delete ALL calls permanently?")){db.calls=[];db.seq=1000;save();fillLists();render();closeS("setSheet")}}
 function exportCSV(){
- const h=["Call No","Category","Issue","Machine","Logged By","Contact","Person in Charge","Priority","Status","Logged At","Target By","Resolved At","Approval","Approved/Rejected By","Decision At","Approval Note","Correspondence"];
- const r=sorted([...db.calls]).map(c=>[c.no,c.cat,c.title,c.loc,c.logger,c.phone,c.assign,c.priority,c.status,fmt(c.created),fmt(due(c)),c.resolvedAt?fmt(c.resolvedAt):"",c.approval==="Approved"?"Approved — in books":(c.approval||"Not required"),c.apBy||"",c.apAt?fmt(c.apAt):"",c.apNote||"",c.log.map(m=>`[${fmt(m.at)}] ${m.by}: ${m.text}`).join(" | ")]);
+ const h=["Call No","Factory","Category","Issue","Machine","Logged By","Contact","Person in Charge","Priority","Status","Logged At","Target By","Resolved At","Approval","Approved/Rejected By","Decision At","Approval Note","Correspondence"];
+ const r=sorted([...db.calls]).map(c=>[c.no,c.fac?facLabel(c.fac)+" ("+((facInfo(c.fac)||{}).name||c.fac)+")":"",c.cat,c.title,c.loc,c.logger,c.phone,c.assign,c.priority,c.status,fmt(c.created),fmt(due(c)),c.resolvedAt?fmt(c.resolvedAt):"",c.approval==="Approved"?"Approved — in books":(c.approval||"Not required"),c.apBy||"",c.apAt?fmt(c.apAt):"",c.apNote||"",c.log.map(m=>`[${fmt(m.at)}] ${m.by}: ${m.text}`).join(" | ")]);
  const csv=[h,...r].map(x=>x.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
  deliverFile("maintenance-calls-"+new Date().toISOString().slice(0,10)+".csv","\ufeff"+csv,"text/csv","Exported")}
 
