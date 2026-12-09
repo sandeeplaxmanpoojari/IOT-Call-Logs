@@ -1,0 +1,8 @@
+.gradle/
+**/.gradle/
+node_modules/
+**/node_modules/
+build/
+**/build/
+.idea/
+.DS_Store

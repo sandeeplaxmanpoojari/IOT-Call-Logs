@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Call Desk</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#0f172a;--mute:#64748b;--line:#e6e8ec;--acc:#2563eb;
+--crit:#dc2626;--high:#ea580c;--med:#ca8a04;--low:#16a34a;
+--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior-y:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.hide{display:none!important}
+input,select,textarea{font:inherit;font-size:16px;width:100%;height:46px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+textarea{height:auto;padding:12px 13px;resize:none}
+select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 13px center;padding-right:34px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+label{display:block;font-size:11.5px;font-weight:600;color:var(--mute);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* LOGIN */
+#login{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + var(--st)) 22px calc(24px + var(--sb));background:#fff}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+#login h1{font-size:24px;letter-spacing:-.4px}
+#login .sub{color:var(--mute);font-size:14px;margin:4px 0 22px}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.roles button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 2px;font-size:12.5px;font-weight:500}
+.roles button i{display:block;font-style:normal;font-size:22px;margin-bottom:4px}
+.roles button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.err{color:var(--crit);font-size:13px;margin-top:10px;min-height:18px}
+.btn{width:100%;height:50px;margin-top:16px;background:var(--acc);color:#fff;border:none;border-radius:14px;font-size:16px;font-weight:600}
+.btn:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.btn.red{color:var(--crit)}
+
+/* APP SHELL */
+#app{min-height:100%;padding-bottom:calc(76px + var(--sb))}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + var(--st)) 14px 10px}
+.top{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:#eef2ff;color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{font-size:12px;color:var(--mute)}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:17px;flex:0 0 auto;position:relative}
+.ib .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat{background:var(--bg);border:1px solid transparent;border-radius:12px;padding:7px 4px;text-align:center}
+.stat b{display:block;font-size:19px;line-height:1.2}
+.stat small{font-size:10.5px;color:var(--mute)}
+.stat.on{border-color:var(--ink);background:#fff}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{height:42px;font-size:15px;background:var(--bg);border-color:transparent;padding-left:36px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5.5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+.search input:focus{background-color:#fff;border-color:var(--acc)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -14px 0;padding:0 14px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:34px;border:1px solid var(--line);background:#fff;border-radius:17px;padding:0 13px;font-size:13px;font-weight:500}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+
+/* CATEGORY DROPDOWN */
+.top{position:relative;z-index:3}
+.av{width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;letter-spacing:.5px;font-size:15px}
+.top>.ib{width:44px;height:44px;border-radius:12px}
+.cx{flex:0 0 auto;max-width:calc(100% - 112px)}
+.top>.ib{margin-left:auto}
+.cxt{display:grid}
+.cxt b,.cxt .sz{grid-column:1;font-size:15px;font-weight:600;letter-spacing:-.2px;white-space:nowrap}
+.cxt b{grid-row:2}
+.cxt .sz{grid-row:2;visibility:hidden;height:0;overflow:hidden}
+.cxbg{position:fixed;inset:0;z-index:2;background:rgba(15,23,42,.18);opacity:0;pointer-events:none;transition:opacity .2s}
+.cxbg.on{opacity:1;pointer-events:auto}
+.cxb{width:auto;max-width:100%;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 6px;text-align:left;color:var(--ink);
+ background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s}
+.cx.open .cxb{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,23,42,.08)}
+.cxm{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto;color:#fff;background:var(--ink);transition:background .2s}
+.cxt{min-width:0}
+.cxt small{display:block;font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute);line-height:1.1}
+.cxt b{display:block;font-size:15px;font-weight:600;letter-spacing:-.2px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxn{min-width:26px;height:22px;padding:0 7px;border-radius:8px;background:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+.cxc{width:26px;height:26px;border-radius:8px;background:var(--bg);display:grid;place-items:center;flex:0 0 auto}
+.cxc svg{transition:transform .25s}
+.cx.open .cxc svg{transform:rotate(180deg)}
+.cxmenu{position:absolute;left:0;right:0;top:calc(100% + 10px);background:#fff;border:1px solid var(--line);
+ border-radius:18px;padding:6px;box-shadow:0 18px 40px -8px rgba(15,23,42,.3),0 2px 6px rgba(15,23,42,.06);
+ opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top center;pointer-events:none;transition:opacity .18s,transform .18s}
+.cxmenu:before{content:"";position:absolute;top:-7px;left:80px;width:14px;height:14px;background:#fff;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg);border-top-left-radius:4px}
+.cx.open .cxmenu{opacity:1;transform:none;pointer-events:auto}
+.cxh{font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--mute);text-transform:uppercase;padding:10px 10px 6px}
+.cxi{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border:none;background:none;border-radius:13px;text-align:left;position:relative}
+.cxi:active{background:var(--bg)}
+.cxi .cxm{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--ci,#64748b) 13%,#fff);color:var(--ci,#64748b);font-size:14px}
+.cxi .nm{flex:1;font-weight:600;font-size:14.5px}
+.cxi .ct{font-size:12px;font-weight:700;color:var(--mute);background:var(--bg);border-radius:10px;padding:3px 9px}
+.cxi .ck{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 auto;display:grid;place-items:center}
+.cxi.on{background:linear-gradient(90deg,color-mix(in srgb,var(--ci,#0f172a) 9%,#fff),#fff)}
+.cxi.on .ck{background:var(--ci,#0f172a);border-color:var(--ci,#0f172a)}
+.cxi.on .ck:after{content:"";width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.cxi.on:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--ci,#0f172a)}
+
+/* APPROVAL */
+.stats{grid-template-columns:repeat(5,1fr)!important}
+.stat b{font-size:18px!important}
+.ap-line{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:600}
+.ap-Pending{background:#fffbeb;color:#b45309}.ap-Approved{background:#ecfdf5;color:#047857}.ap-Rejected{background:#fef2f2;color:var(--crit)}
+.aprow{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.aprow div{flex:1}.aprow b{display:block;font-size:14px}.aprow small{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.sw{width:46px;height:28px;border-radius:14px;background:#cbd5e1;position:relative;flex:0 0 auto;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:#16a34a}.sw.on:after{transform:translateX(18px)}
+.apbox{margin-top:14px;border-radius:14px;padding:12px 14px;border:1px solid}
+.apbox.ap-Pending{border-color:#fde68a}.apbox.ap-Approved{border-color:#a7f3d0}.apbox.ap-Rejected{border-color:#fecaca}
+.apbox b{display:block;font-size:14.5px}.apbox small{display:block;font-size:12.5px;font-weight:500;margin-top:3px;white-space:pre-wrap;opacity:.9}
+.apbox .grid2{margin-top:10px}.apbox .btn{height:44px;margin-top:10px;font-size:14.5px}.apbox .grid2 .btn{margin-top:0}
+.btn.green{background:#16a34a}
+
+/* SYNC */
+.sdot{position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:#16a34a}
+.sdot.sync{background:#f59e0b}.sdot.err{background:#dc2626}
+.syncline{text-align:center;font-size:12.5px;color:var(--mute);margin-top:14px}
+.lnk{border:none;background:none;color:var(--acc);font-weight:600;font-size:12.5px;padding:4px}
+details.how{margin-top:8px;font-size:13px;color:#334155;background:var(--bg);border-radius:12px;padding:10px 12px}
+details.how summary{font-weight:600;cursor:pointer}
+details.how ol{margin:8px 0 0 18px;line-height:1.55}
+
+main{padding:12px 14px}
+.sec{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;margin:2px 2px 8px;display:flex;justify-content:space-between}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px 12px 15px;margin-bottom:8px;position:relative;overflow:hidden}
+.card:active{background:#fafbfc}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.card.Critical:before{background:var(--crit)}.card.High:before{background:var(--high)}
+/* TOP PRIORITY: soft blue tint, slim accent, calm footer */
+.card.toppri{border-color:#c7d7fe;background:linear-gradient(180deg,#f5f8ff 0%,#fff 55%);box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 16px -8px rgba(37,99,235,.28)}
+.card.card.toppri:before{background:#2563eb;width:4px}
+.pill.tp{background:#eef4ff;color:#1d4ed8;box-shadow:inset 0 0 0 1px #c7d7fe;display:inline-flex;align-items:center;gap:5px}
+.tpdot{width:6px;height:6px;border-radius:50%;background:#2563eb;flex:0 0 auto;box-shadow:0 0 0 0 rgba(37,99,235,.45);animation:tpPulse 2s ease-out infinite}
+@keyframes tpPulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}70%{box-shadow:0 0 0 6px rgba(37,99,235,0)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+@media (prefers-reduced-motion:reduce){.tpdot{animation:none}}
+.topband{margin:10px -13px -12px -15px;padding:8px 13px 8px 15px;background:#f5f8ff;border-top:1px solid #e0e9ff;color:#1d4ed8;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:600}
+.topband>span{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.topband .by{color:#64748b;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.topband .by b{color:#1e3a8a;font-weight:600}
+.topnote{margin-top:12px;padding:11px 13px;border-radius:12px;background:#f5f8ff;border:1px solid #dbe6ff;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.topnote b{color:#1d4ed8;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.topnote small{color:#64748b;font-size:12px;white-space:nowrap}
+.btn.tpbtn{background:#eef4ff;color:#1d4ed8;border:1px solid #c7d7fe}
+.card.Medium:before{background:var(--med)}.card.Low:before{background:var(--low)}
+.r1{display:flex;align-items:center;gap:6px}
+.no{font-size:12px;font-weight:700;color:var(--mute)}
+.r1 .sp{flex:1}
+.ttl{font-weight:600;font-size:15px;margin:6px 0 7px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.meta span{overflow:hidden;text-overflow:ellipsis}
+.meta .t{margin-left:auto;flex:0 0 auto}
+.over{color:var(--crit)!important;font-weight:600}
+.pill{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;letter-spacing:.2px}
+.p-Critical{background:#fee2e2;color:var(--crit)}.p-High{background:#ffedd5;color:var(--high)}
+.p-Medium{background:#fef9c3;color:#a16207}.p-Low{background:#dcfce7;color:var(--low)}
+.s-Open{background:#eff6ff;color:var(--acc)}.s-Progress{background:#f3e8ff;color:#7c3aed}
+.s-Resolved{background:#f1f5f9;color:var(--mute)}
+.cat{background:#f1f5f9;color:#334155}
+.empty{text-align:center;color:var(--mute);padding:70px 24px;font-size:14px;line-height:1.6}
+.empty i{font-style:normal;font-size:34px;display:block;margin-bottom:8px}
+
+/* PEOPLE (admin) */
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.prow .pi{flex:1;min-width:0}.prow .pi b{display:block;font-size:14.5px}.prow .pi small{display:block;font-size:12px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.prow .pa{display:flex;gap:6px;width:100%}
+.prow select{width:auto;flex:1;height:36px;font-size:13.5px;border-radius:10px;padding:0 30px 0 10px;background-position:right 10px center}
+.pbtn{height:36px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pbtn.red{color:var(--crit)}
+.pme{font-size:11.5px;font-weight:700;color:var(--mute);background:var(--bg);padding:4px 9px;border-radius:8px}
+.btn:disabled{opacity:.6}
+
+/* BOTTOM NAV */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);
+ display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;align-items:center;height:calc(64px + var(--sb));padding-bottom:var(--sb)}
+nav.noadd{grid-template-columns:repeat(4,1fr)}
+.nv{border:none;background:none;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mute);font-weight:500}
+.nv i{font-style:normal;font-size:19px;line-height:1}
+.nv.on{color:var(--ink);font-weight:700}
+.add{width:54px;height:54px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:28px;font-weight:300;justify-self:center;margin-top:-22px;box-shadow:0 6px 18px rgba(15,23,42,.25)}
+
+
+/* SHEETS */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(15,23,42,.4);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.panel{background:#fff;width:100%;max-height:calc(100% - 28px - var(--st));display:flex;flex-direction:column;border-radius:20px 20px 0 0;animation:up .22s ease}
+.panel.full{height:calc(100% - 28px - var(--st))}
+@keyframes up{from{transform:translateY(60px);opacity:.4}}
+.ph{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid var(--line);flex:0 0 auto;position:relative}
+.ph:before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#d6d9de}
+.ph h2{flex:1;font-size:17px;margin-top:12px}
+.ph .ib{margin-top:12px;width:36px;height:36px;border:none;background:var(--bg)}
+.pb{flex:1;overflow-y:auto;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
+.pf{flex:0 0 auto;padding:10px 16px calc(12px + var(--sb));border-top:1px solid var(--line);background:#fff}
+.pf .btn{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;gap:6px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+.seg button{height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:13.5px;font-weight:500;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#nPri button.on[data-p=Critical]{background:var(--crit);border-color:var(--crit)}
+#nPri button.on[data-p=High]{background:var(--high);border-color:var(--high)}
+#nPri button.on[data-p=Medium]{background:var(--med);border-color:var(--med)}
+#nPri button.on[data-p=Low]{background:var(--low);border-color:var(--low)}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+
+/* detail */
+.dtl{font-size:18px;font-weight:700;line-height:1.35;margin:12px 0 4px}
+.desc{font-size:14.5px;line-height:1.5;color:#334155;white-space:pre-wrap;margin-top:6px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.info div{background:#fff;padding:10px 12px;min-width:0}
+.info small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}
+.info b{font-size:14px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info a{color:var(--acc);text-decoration:none}
+.msg{padding:0 0 14px 16px;border-left:2px solid var(--line);margin-left:4px;position:relative}
+.msg:before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.msg.sys:before{background:#cbd5e1}
+.msg .h{font-size:13px}.msg .h b{font-weight:600}
+.msg .h small{color:var(--mute);font-size:11.5px;margin-left:4px}
+.msg p{font-size:14.5px;margin-top:3px;line-height:1.45;white-space:pre-wrap}
+.msg.sys p{font-size:13px;color:var(--mute)}
+.reply{display:flex;gap:8px;align-items:flex-end}
+.reply textarea{min-height:46px;max-height:120px;border-radius:23px;padding:12px 16px}
+.send{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:18px}
+.menu button{width:100%;height:52px;border:none;background:none;border-bottom:1px solid var(--line);text-align:left;font-size:15.5px;display:flex;align-items:center;gap:12px}
+.menu button i{font-style:normal;width:24px;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:60;white-space:nowrap}
+.toast.on{opacity:1}
+@media(min-width:600px){body{max-width:480px;margin:auto;box-shadow:0 0 0 1px var(--line)}nav,.sheet{max-width:480px;margin:auto}}
+@media print{header,nav{display:none}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+ <div class="logo">🛠</div>
+ <h1>Maintenance Call Desk</h1>
+ <div class="sub">Sign in to continue</div>
+ <div id="loginForm">
+  <label style="margin-top:0">Login ID</label><input id="lId" placeholder="e.g. ramesh" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next">
+  <label>Password</label><input id="lPw" type="password" placeholder="••••••" autocomplete="current-password" enterkeyhint="go">
+  <div class="err" id="lErr"></div>
+  <button class="btn" id="lBtn" onclick="doLogin()">Sign in</button>
+  <div class="syncline"><button class="lnk" onclick="showSetup(true)">First-time setup</button></div>
+ </div>
+ <div id="setupForm" class="hide">
+  <div class="hint" style="margin-top:0">Create the first <b>Admin</b> account. This works only once — after that, the Admin adds everyone else from Menu › Settings.</div>
+  <label>Your name</label><input id="suName" placeholder="e.g. Sandeep" autocomplete="name">
+  <label>Login ID</label><input id="suId" placeholder="e.g. sandeep" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label>Password</label><input id="suPw" type="password" placeholder="6+ characters" autocomplete="new-password">
+  <div class="err" id="suErr"></div>
+  <button class="btn" id="suBtn" onclick="doSetup()">Create admin account</button>
+  <button class="btn ghost" onclick="showSetup(false)">Back to sign in</button>
+ </div>
+ <div class="syncline" id="lSync"></div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hide">
+ <header>
+  <div class="top">
+   <div class="av" id="av"></div>
+   <div class="cx" id="cx">
+    <button class="cxb" id="cxBtn" onclick="toggleCx()" aria-haspopup="listbox" aria-expanded="false">
+     <span class="cxm" id="cxMono">◎</span>
+     <span class="cxt"><small>Category</small><b id="cxName">ALL</b><span class="sz" id="cxSz" aria-hidden="true"></span></span>
+     <span class="cxn" id="cxCnt">0</span>
+     <span class="cxc"><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5l5 5 5-5" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <div class="cxmenu" id="cxMenu" role="listbox"></div>
+   </div>
+   <button class="ib" onclick="openS('menuSheet')" aria-label="Menu">☰<span class="sdot hide" id="sdot"></span></button>
+  </div>
+  <div class="cxbg" id="cxBg" onclick="toggleCx(false)"></div>
+  <div class="stats" id="stats">
+   <button class="stat" data-s="Open"><b id="sOpen">0</b><small>Open</small></button>
+   <button class="stat" data-s="In Progress"><b id="sWip">0</b><small>In progress</small></button>
+   <button class="stat" data-s="Critical"><b id="sCrit" style="color:var(--crit)">0</b><small>Critical</small></button>
+   <button class="stat" data-s="Overdue"><b id="sOver" style="color:var(--high)">0</b><small>Overdue</small></button>
+   <button class="stat" data-s="Approval"><b id="sAp" style="color:#b45309">0</b><small>Approval</small></button>
+  </div>
+  <div class="search">
+   <input id="q" type="search" placeholder="Search call, machine, name…" oninput="render()" enterkeyhint="search">
+   <button class="ib mgr" onclick="openS('filtSheet')" aria-label="Filters">⚲<span class="dot hide" id="fDot"></span></button>
+  </div>
+ </header>
+ <main><div id="resBanner" class="hide" style="margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;font-size:13px;font-weight:600"></div><div class="sec"><span id="secT">Active calls</span><span id="secN"></span></div><div id="list"></div></main>
+ <nav id="nav">
+  <button class="nv on" data-t="Active"><i>◉</i>Active</button>
+  <button class="nv" data-t="Open"><i>○</i>Open</button>
+  <button class="add" id="addBtn" onclick="openNew()" aria-label="Log call">＋</button>
+  <button class="nv" data-t="Resolved"><i>✓</i>Resolved</button>
+  <button class="nv" data-t="All"><i>☷</i>All</button>
+ </nav>
+</section>
+
+<!-- NEW CALL -->
+<div class="sheet" id="newSheet"><div class="panel full">
+ <div class="ph"><h2>Log a call</h2><button class="ib" onclick="closeS('newSheet')">✕</button></div>
+ <div class="pb">
+  <div id="nCatBox"><label>Category</label><div class="seg c3" id="nCat"></div></div>
+  <div id="nCatAuto" class="hide"><label>Category</label><input id="nCatTxt" readonly></div>
+  <label>Machine name</label><select id="nLocSel"></select><input id="nLoc" placeholder="e.g. M-102" enterkeyhint="next">
+  <label>Issue</label><input id="nTitle" placeholder="e.g. Perso head not printing" enterkeyhint="next">
+  <label>Details <span style="text-transform:none;font-weight:400">(optional)</span></label><textarea id="nDesc" rows="3" placeholder="What is happening, since when…"></textarea>
+  <div class="grid2">
+   <div><label>Name of user</label><input id="nLogger" list="users" placeholder="User name" autocomplete="off"></div>
+   <div><label>Contact</label><input id="nPhone" type="tel" inputmode="tel" placeholder="Mobile"></div>
+  </div>
+  <label>Request to</label><select id="nAsgSel"></select>
+  <label>Priority</label>
+  <div class="seg c4" id="nPri">
+   <button data-p="Critical">Critical</button><button data-p="High">High</button>
+   <button data-p="Medium" class="on">Medium</button><button data-p="Low">Low</button>
+  </div>
+  <div class="hint" id="slaHint"></div>
+  <div class="aprow" onclick="toggleAp()"><div><b>Admin approval</b><small>Hold this call until the admin approves it to be entered into the books</small></div><span class="sw on" id="nAp"></span></div>
+ </div>
+ <div class="pf"><button class="btn" onclick="saveNew()">Submit call</button></div>
+</div></div>
+
+<!-- DETAIL -->
+<div class="sheet" id="detSheet"><div class="panel full">
+ <div class="ph"><h2 id="dNo"></h2><button class="ib" onclick="closeS('detSheet')">✕</button></div>
+ <div class="pb" id="det"></div>
+ <div class="pf" id="replyBar"><div class="reply"><textarea id="mTxt" rows="1" placeholder="Write an update…" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea><button class="send" onclick="addMsg()" aria-label="Send">➤</button></div></div>
+</div></div>
+
+<!-- FILTERS (manager) -->
+<div class="sheet" id="filtSheet"><div class="panel">
+ <div class="ph"><h2>Filters</h2><button class="ib" onclick="closeS('filtSheet')">✕</button></div>
+ <div class="pb">
+  <label>Assignee</label><select id="fAsg" onchange="render()"></select>
+  <label>User</label><select id="fUsr" onchange="render()"></select>
+ </div>
+ <div class="pf"><div class="grid2"><button class="btn ghost" style="margin:0" onclick="clearF()">Clear</button><button class="btn" onclick="closeS('filtSheet')">Apply</button></div></div>
+</div></div>
+
+<!-- MENU -->
+<div class="sheet" id="menuSheet"><div class="panel">
+ <div class="ph"><h2>Menu</h2><button class="ib" onclick="closeS('menuSheet')">✕</button></div>
+ <div class="pb menu">
+  <div class="who" style="padding:4px 2px 14px;border-bottom:1px solid var(--line)"><b id="whoN"></b><small id="whoR"></small></div>
+  <button class="mgr" onclick="closeS('menuSheet');exportCSV()"><i>⤓</i>Export to Excel</button>
+  <button class="adm" onclick="closeS('menuSheet');openSet()"><i>⚙</i>Settings</button>
+  <button onclick="closeS('menuSheet');printList()"><i>⎙</i>Print list</button>
+  <button onclick="closeS('menuSheet');openPw()"><i>🔑</i>Change password</button>
+  <button onclick="logout()" style="color:var(--crit);border:none"><i>⎋</i>Sign out</button>
+ </div>
+</div></div>
+
+<!-- CHANGE PASSWORD -->
+<div class="sheet" id="pwSheet"><div class="panel">
+ <div class="ph"><h2>Change password</h2><button class="ib" onclick="closeS('pwSheet')">✕</button></div>
+ <div class="pb">
+  <label>New password</label><input id="pw1" type="password" placeholder="6+ characters" autocomplete="new-password">
+  <label>Repeat new password</label><input id="pw2" type="password" autocomplete="new-password">
+ </div>
+ <div class="pf"><button class="btn" id="pwBtn" onclick="changePw()">Save password</button></div>
+</div></div>
+
+<!-- SETTINGS -->
+<div class="sheet" id="setSheet"><div class="panel full">
+ <div class="ph"><h2>Settings</h2><button class="ib" onclick="closeS('setSheet')">✕</button></div>
+ <div class="pb">
+  <label style="margin-top:6px">Shared data — sync across devices</label>
+  <input id="setSync" readonly style="opacity:.7" placeholder="https://your-project-default-rtdb.firebaseio.com" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div class="hint" id="syncSt"></div>
+    <button class="btn ghost" style="margin-top:10px" onclick="syncNow()">Sync now</button>
+
+  <label>People</label>
+  <div id="pplList"></div>
+  <div class="apbox" style="border-color:var(--line);margin-top:12px">
+   <b>Add a person</b>
+   <div class="grid2"><div><label>Name</label><input id="apName" placeholder="e.g. Kuldeep" autocomplete="off"></div>
+    <div><label>Role</label><select id="apRole" onchange="$('apCatBox').classList.toggle('hide',this.value!=='User')"><option>User</option><option>Assignee</option><option>Manager</option><option>Admin</option></select></div></div>
+   <div class="grid2"><div><label>Login ID</label><input id="apId" placeholder="e.g. kuldeep" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+    <div><label>Password</label><input id="apPw" placeholder="6+ characters" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div></div>
+   <div id="apCatBox"><label>Categories <span style="text-transform:none;font-weight:400">(optional — leave empty for all)</span></label><input id="apCats" placeholder="e.g. Conversion, Tag-Perso"></div>
+   <button class="btn" id="apBtn" onclick="addPerson()">Add person</button>
+   <small style="color:var(--mute)">Give them their login ID and password. They can change the password later from Menu › Change password.</small>
+  </div>
+  <label>Categories, one per line</label><textarea id="setCat" rows="3"></textarea>
+  <label>Machines, one per line</label><textarea id="setMach" rows="5" placeholder="M-102&#10;M-215&#10;Perso line 3"></textarea>
+  <div class="hint">These appear in the Machine name dropdown when logging a call. Add new machines at the end and tap Save settings.</div>
+  <button class="btn ghost red" onclick="wipe()">Clear all calls</button>
+ </div>
+ <div class="pf"><button class="btn" onclick="saveSet()">Save settings</button></div>
+</div></div>
+
+<datalist id="users"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+/* MOBILE APP BRIDGE (Capacitor on Android / iOS; plain browser fallback) */
+const CAP=window.Capacitor,IS_NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PLATFORM=IS_NATIVE?CAP.getPlatform():"web";
+const NP=n=>IS_NATIVE&&CAP.Plugins&&CAP.Plugins[n]?CAP.Plugins[n]:null;
+function b64(str){const u=new TextEncoder().encode(str);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)}
+/* Browser: normal download. App: keeps a copy (Android: Documents › Call Desk, iOS: Files › Call Desk) and opens the share sheet. */
+async function deliverFile(name,text,mime,doneMsg){
+ if(!IS_NATIVE){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();if(doneMsg)toast(doneMsg);return}
+ const FS=NP("Filesystem"),SH=NP("Share");if(!FS)return toast("Saving files isn't available");
+ const data=b64(text);
+ let kept=false;try{await FS.writeFile({path:"Call Desk/"+name,data,directory:"DOCUMENTS",recursive:true});kept=true}catch(e){console.warn(e)}
+ if(doneMsg||kept)toast(kept?(PLATFORM==="ios"?"Saved in Files › Call Desk":"Saved in Documents › Call Desk"):doneMsg);
+ try{const r=await FS.writeFile({path:name,data,directory:"CACHE"});if(SH)await SH.share({title:name,dialogTitle:"Share "+name,files:[r.uri]})}
+ catch(e){if(!/cancel/i.test(String(e&&e.message||e)))toast("Couldn't share the file")}
+}
+function printList(){const P=NP("Printer");if(P)P.printWebView({name:"Maintenance calls"}).catch(e=>{if(!/cancel/i.test(String(e&&e.message||e)))toast("Printing isn't available")});else window.print()}
+function setupNative(){
+ if(!IS_NATIVE)return;
+ const SB=NP("SystemBars");if(SB){SB.setStyle({style:"LIGHT",bar:"StatusBar"}).catch(()=>{});SB.setStyle({style:"LIGHT",bar:"NavigationBar"}).catch(()=>{})}
+ const A=NP("App");
+ if(A)A.addListener("backButton",()=>{
+  if($("cx").classList.contains("open"))return toggleCx(false);
+  const open=[...document.querySelectorAll(".sheet.on")];
+  if(open.length)return closeS(open[open.length-1].id);
+  if(A.minimizeApp)A.minimizeApp()});
+ if(A)A.addListener("resume",()=>{if(syncUrl){requestPull();if(!es||!esOk)startStream()}});
+ const SP=NP("SplashScreen");if(SP)setTimeout(()=>SP.hide().catch(()=>{}),150);
+}
+</script>
+<script>
+const PRISTINE=document.documentElement.outerHTML;
+const PR={Critical:0,High:1,Medium:2,Low:3};
+const SLA={Critical:4,High:24,Medium:72,Low:168};
+const ST={"Open":0,"In Progress":1,"Resolved":2};
+const KEY="mcd_v3",SNAP_KEY="mcd_snap3",AUTH_KEY="mcd_auth",ME_KEY="mcd_me";
+const DEFAULT_SYNC_URL="https://maintainance-call-logs-default-rtdb.firebaseio.com";
+/* Firebase Web API key — filled in by the GitHub build from the FIREBASE_API_KEY secret (or paste it here) */
+const FIREBASE_API_KEY="__FIREBASE_API_KEY__";
+const AUTH_API="https://identitytoolkit.googleapis.com/v1",TOKEN_API="https://securetoken.googleapis.com/v1";
+const LOGIN_DOMAIN=((DEFAULT_SYNC_URL.match(/^https?:\/\/([a-z0-9-]+?)(?:-default-rtdb)?\.(?:[a-z0-9-]+\.)*firebase(?:io|database)\.(?:com|app)/i)||[])[1]||"calldesk")+".firebaseapp.com";
+/* old PIN-based data (and its plain-text PINs) is removed from this phone */
+try{["mcd_v2","mcd_snap","mcd_sync_url","mcd_lastuser"].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem("mcd_me")}catch(e){}
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||{seq:1000,calls:[],cats:["Conversion","Tag-Perso","Roll-Perso"],machines:[],roles:{}};
+const CATFIX={"Tag - Perso":"Tag-Perso","Roll - Perso":"Roll-Perso"};
+db.cats=db.cats.map(c=>CATFIX[c]||c);db.calls.forEach(c=>{if(CATFIX[c.cat])c.cat=CATFIX[c.cat]});
+db.roles=db.roles||{};db.machines=db.machines||[];
+let auth=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+let me=auth?JSON.parse(localStorage.getItem(ME_KEY)||"null"):null;
+let editing=false,nApv=true,tab="Active",stF="",cat="",pri="Medium",nCat="",nAsg="",cur=null;
+const $=id=>document.getElementById(id);
+const persist=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{persist();queuePush()};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+const same=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+function ago(t){const m=Math.floor((Date.now()-t)/6e4);if(m<60)return m+"m";const h=Math.floor(m/60);if(h<24)return h+"h";return Math.floor(h/24)+"d"}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+const due=c=>c.created+SLA[c.priority]*36e5;
+const overdue=c=>c.status!=="Resolved"&&Date.now()>due(c);
+const isAdm=()=>me&&me.role==="Admin",isObs=()=>me&&me.role==="Manager",seeAll=()=>isAdm()||isObs(),isTop=c=>!!(c&&c.top)&&c.status!=="Resolved";
+const sCls=s=>"s-"+s.split(" ").pop();
+const asList=v=>v?Object.values(v):[];
+function deriveLists(){
+ const R=Object.entries(db.roles||{}).map(([uid,r])=>({uid,name:r.name||"",role:r.role,login:r.login||"",cats:asList(r.cats)})).sort((a,b)=>a.name.localeCompare(b.name));
+ db.people=R;db.assignees=R.filter(r=>r.role==="Assignee");db.users=R.filter(r=>r.role==="User");db.managers=R.filter(r=>r.role==="Manager")}
+deriveLists();
+
+/* SIGN-IN (Firebase Authentication REST) */
+const cleanId=s=>String(s||"").trim().toLowerCase().replace(/[^a-z0-9._@-]/g,"");
+const loginEmail=id=>{id=cleanId(id);return id.includes("@")?id:id+"@"+LOGIN_DOMAIN};
+async function authPost(path,body){
+ if(/^__/.test(FIREBASE_API_KEY))throw new Error("NOT_CONFIGURED");
+ const r=await fetch(AUTH_API+path+"?key="+encodeURIComponent(FIREBASE_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP_"+r.status));return j}
+function keepAuth(j){auth={uid:j.localId||j.user_id||(auth&&auth.uid),token:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token||(auth&&auth.refresh),
+ exp:Date.now()+((+(j.expiresIn||j.expires_in)||3600)-300)*1e3};localStorage.setItem(AUTH_KEY,JSON.stringify(auth))}
+let refreshing=null;
+function idToken(force){
+ if(!auth)return Promise.reject(Object.assign(new Error("SIGNED_OUT"),{fatal:true}));
+ if(!force&&Date.now()<auth.exp)return Promise.resolve(auth.token);
+ if(!refreshing)refreshing=(async()=>{
+  const r=await fetch(TOKEN_API+"/token?key="+encodeURIComponent(FIREBASE_API_KEY),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(auth.refresh)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error((j.error&&j.error.message)||"HTTP "+r.status);e.fatal=r.status>=400&&r.status<500;throw e}
+  keepAuth(j);return auth.token})().finally(()=>{refreshing=null});
+ return refreshing}
+const authMsg=m=>/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL|MISSING_EMAIL/.test(m)?"Wrong login ID or password"
+ :/USER_DISABLED/.test(m)?"This login has been disabled":/TOO_MANY_ATTEMPTS/.test(m)?"Too many attempts — try again in a few minutes"
+ :/EMAIL_EXISTS/.test(m)?"That login ID is already taken — choose another":/WEAK_PASSWORD/.test(m)?"Password must be at least 6 characters"
+ :/NOT_CONFIGURED/.test(m)?"App not set up yet — the Firebase key is missing":/OPERATION_NOT_ALLOWED/.test(m)?"Email/Password sign-in is not turned on in Firebase"
+ :/fetch|network|Load failed/i.test(m)?"No internet connection":m;
+
+/* CLOUD SYNC (Firebase Realtime Database REST, every request signed with the user's token) */
+let syncUrl=(DEFAULT_SYNC_URL).trim().replace(/\/+$/,"").replace(/\.json$/,"");
+const blankSnap=()=>({calls:{},settings:"",seq:0,init:false,url:syncUrl});
+let snap=JSON.parse(localStorage.getItem(SNAP_KEY)||"null")||blankSnap();
+if(snap.url!==syncUrl)snap=blankSnap();
+let syncReady=!syncUrl,syncState="off",syncAt=0,syncBusy=false,syncAgain=false,pushT=null;
+const persistSnap=()=>localStorage.setItem(SNAP_KEY,JSON.stringify(snap));
+function strip(v){
+ if(Array.isArray(v)){const a=v.map(strip).filter(x=>x!==undefined);return a.length?a:undefined}
+ if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).sort()){const x=strip(v[k]);if(x!==undefined)o[k]=x}return Object.keys(o).length?o:undefined}
+ return v===null?undefined:v}
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h};
+const ch=v=>hsh(JSON.stringify(strip(v))||"");
+const setObj=()=>({cats:db.cats,machines:db.machines});
+function normSet(r){return{cats:r.cats?Object.values(r.cats):db.cats,machines:r.machines?Object.values(r.machines):[]}}
+/* machine list + any machine already on a call (so old calls still show their machine) */
+const machineOpts=extra=>{const m=[...db.machines];if(extra&&!m.some(x=>same(x,extra)))m.unshift(extra);return m};
+function locVal(){return($("nLocSel").classList.contains("hide")?$("nLoc").value:$("nLocSel").value).trim()}
+function fixCall(c){const o={...c};o.log=Array.isArray(o.log)?o.log:Object.values(o.log||{});if(o.approval===undefined)o.approval=null;
+ if(o.resolvedAt===undefined)o.resolvedAt=null;if(o.apAt===undefined)o.apAt=null;o.apBy=o.apBy||"";o.apNote=o.apNote||"";return o}
+function mergeCall(l,r){const base=(r.updated||0)>(l.updated||0)?r:l,seen=new Set();
+ const log=[...(l.log||[]),...(r.log||[])].filter(m=>{const k=m.at+"|"+m.by+"|"+m.text;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.at-b.at);
+ return{...base,log}}
+async function fj(method,body,path,again){
+ const tk=await idToken();
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000),hasBody=body!==undefined&&body!==null;
+ let r;try{r=await fetch(syncUrl+"/mcd"+(path||"")+".json?auth="+encodeURIComponent(tk),{method,signal:ac.signal,headers:hasBody?{"Content-Type":"application/json"}:undefined,body:hasBody?JSON.stringify(body):undefined})}
+ finally{clearTimeout(t)}
+ if(r.status===401&&!again){await idToken(true);return fj(method,body,path,true)}
+ if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}
+ return r.json()}
+function setSync(st){
+ syncState=syncUrl?st:"off";if(st==="ok")syncAt=Date.now();if(st==="ok"||st==="err")syncReady=true;
+ const d=$("sdot");if(d){d.className="sdot"+(syncState==="off"?" hide":syncState==="ok"?"":" "+syncState)}
+ updateSyncText()}
+function updateSyncText(){
+ const t=!syncUrl?"Not connected — data stays on this device only":syncState==="err"?"⚠ Can't reach the database — will retry automatically":syncState==="sync"?"Syncing…":(esOk?"✓ Live — changes appear instantly · last synced ":"✓ Connected · last synced ")+new Date(syncAt||Date.now()).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+ if($("syncSt"))$("syncSt").textContent=t;
+ if($("lSync"))$("lSync").textContent=navigator.onLine===false?"⚠ No internet connection":"🔒 Secure sign-in"}
+function queuePush(){if(!syncUrl||!auth)return;clearTimeout(pushT);pushT=setTimeout(push,350)}
+/* a batch the database refused: send call by call, and undo the ones this role may not change */
+async function pushOneByOne(pc,up,del){
+ let undone=0;
+ for(const id of Object.keys(pc)){
+  try{await fj("PATCH",{[id]:pc[id]},"/calls")}
+  catch(e){if(e.status!==401)throw e;undone++;
+   const r=await fj("GET",null,"/calls/"+id);
+   if(r){const fc=fixCall(r);const i=db.calls.findIndex(c=>c.id===id);if(i>=0)db.calls[i]=fc;else db.calls.push(fc);up[id]=ch(fc)}
+   else{db.calls=db.calls.filter(c=>c.id!==id);delete up[id];if(!del.includes(id))del.push(id)}}}
+ if(undone){persist();refreshUI(false);toast("Some changes aren't allowed for your role and were undone")}}
+async function push(){
+ if(!syncUrl||!auth||!me)return;if(syncBusy){syncAgain=true;return}
+ syncBusy=true;let fatal=false;
+ try{
+  const up={},del=[],pc={};
+  db.calls.forEach(c=>{const h=ch(c);if(snap.calls[c.id]!==h){up[c.id]=h;pc[c.id]=strip(c)}});
+  Object.keys(snap.calls).forEach(id=>{if(!db.calls.some(c=>c.id===id)){del.push(id);pc[id]=null}});
+  if(Object.keys(pc).length){setSync("sync");try{await fj("PATCH",pc,"/calls")}catch(e){if(e.status!==401)throw e;await pushOneByOne(pc,up,del)}}
+  const sh=ch(setObj()),top={};
+  if(isAdm()&&snap.settings!==sh)top.settings=strip(setObj());if(snap.seq!==db.seq)top.seq=db.seq;
+  if(Object.keys(top).length){setSync("sync");await fj("PATCH",top)}
+  Object.keys(up).forEach(id=>snap.calls[id]=up[id]);del.forEach(id=>delete snap.calls[id]);
+  if(isAdm())snap.settings=sh;snap.seq=db.seq;persistSnap();setSync("ok");
+ }catch(e){if(e.fatal)fatal=true;else setSync("err")}
+ syncBusy=false;
+ if(fatal)return endSession("Please sign in again");
+ if(syncAgain){syncAgain=false;push()}
+}
+async function pull(){
+ if(!syncUrl||!auth)return false;
+ let d;try{d=(await fj("GET"))||{}}
+ catch(e){if(e.status===401){endSession("Your access was removed — ask the admin");return false}
+  if(e.fatal){endSession("Please sign in again");return false}
+  setSync("err");return false}
+ db.roles=d.roles||{};deriveLists();
+ if(me){const r=db.roles[me.uid];
+  if(!r){endSession("Your access was removed — ask the admin");return false}
+  const nm={uid:me.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||""};
+  if(JSON.stringify(nm)!==JSON.stringify(me)){me=nm;localStorage.setItem(ME_KEY,JSON.stringify(me));start()}}
+ const rc=d.calls||{},S=snap.calls,L=Object.fromEntries(db.calls.map(c=>[c.id,c])),out=[];
+ const fresh=snap.init?Object.keys(rc).filter(id=>!L[id]&&S[id]===undefined):[];
+ let changed=false,setChanged=false;
+ new Set([...Object.keys(rc),...Object.keys(L),...Object.keys(S)]).forEach(id=>{
+  const l=L[id],r=rc[id]?fixCall(rc[id]):null,s=S[id];
+  if(l&&r){const lh=ch(l),rh=ch(r);
+   if(lh===rh)out.push(l);
+   else if(lh===s){out.push(r);changed=true}
+   else if(rh===s)out.push(l);
+   else{out.push(mergeCall(l,r));changed=true}
+  }else if(l){if(s===undefined||ch(l)!==s)out.push(l);else changed=true}
+  else if(r){if(s===undefined||ch(r)!==s){out.push(r);changed=true}}
+ });
+ if(d.settings){const rs=normSet(d.settings),rh=ch(rs),lh=ch(setObj());
+  if(rh!==lh&&(!snap.init||lh===snap.settings)){db.cats=rs.cats;db.machines=rs.machines;setChanged=changed=true}
+  /* settings left over from the PIN version (with PINs) are rewritten by the admin */
+  snap.settings=Object.keys(d.settings).some(k=>k!=="cats"&&k!=="machines")?"legacy":rh}else snap.settings="";
+ db.calls=out;db.seq=Math.max(db.seq,d.seq||0,...out.map(c=>c.no||0));
+ snap.calls={};Object.keys(rc).forEach(id=>snap.calls[id]=ch(fixCall(rc[id])));
+ snap.seq=d.seq||0;snap.init=true;snap.url=syncUrl;persist();persistSnap();setSync("ok");
+ refreshUI(setChanged);
+ if(me&&fresh.length){const c=db.calls.find(x=>x.id===fresh[fresh.length-1]);if(c&&visible().includes(c))toast("🔔 New call #"+c.no+" · "+c.cat)}
+ queuePush();return true;
+}
+function refreshUI(setChanged){
+ if(cur){const n=db.calls.find(c=>c.id===cur.id);if(n)cur=n}
+ if(me){fillLists();render();if(cur&&!editing&&$("detSheet").classList.contains("on")&&db.calls.includes(cur))drawDet();if($("setSheet").classList.contains("on"))renderPeople()}}
+async function syncNow(){if(!syncUrl)return;setSync("sync");const ok=await pull();if(ok)await push();if(me)toast(ok?"Synced":"Can't reach the database")}
+/* REALTIME: listen to the database; every change by anyone triggers an instant pull */
+var es=null,esOk=false,esRetry=null,lastEv=0,pulling=false,pullAgain=false;
+async function requestPull(){
+ if(!syncUrl||!auth)return;
+ if(pulling||syncBusy){pullAgain=true;if(!pulling)setTimeout(requestPull,300);return}
+ pulling=true;try{await pull()}finally{pulling=false}
+ if(pullAgain){pullAgain=false;requestPull()}}
+function stopStream(){clearTimeout(esRetry);if(es){es.close();es=null}esOk=false}
+async function startStream(){
+ stopStream();if(!syncUrl||!auth||!window.EventSource)return;
+ let tk;try{tk=await idToken()}catch(e){return}
+ if(es||!auth)return;
+ try{es=new EventSource(syncUrl+"/mcd.json?auth="+encodeURIComponent(tk))}catch(e){return}
+ const alive=()=>{lastEv=Date.now();if(!esOk){esOk=true;updateSyncText()}};
+ const changed=()=>{alive();requestPull()};
+ es.onopen=alive;
+ es.addEventListener("put",changed);es.addEventListener("patch",changed);
+ es.addEventListener("keep-alive",alive);
+ const dead=()=>{stopStream();updateSyncText();if(auth)esRetry=setTimeout(startStream,5000)};
+ es.addEventListener("cancel",()=>{stopStream();requestPull();if(auth)esRetry=setTimeout(startStream,5000)});
+ es.addEventListener("auth_revoked",()=>{stopStream();idToken(true).then(()=>startStream(),dead)});   /* token expired: renew and reconnect */
+ es.onerror=()=>{if(es&&es.readyState===2)dead();else if(esOk){esOk=false;updateSyncText()}}}
+setInterval(()=>{
+ if(!syncUrl||!auth||document.hidden)return;
+ if(es&&esOk&&Date.now()-lastEv>75000)return startStream();   /* silent connection: reconnect */
+ if(!esOk&&!syncBusy)requestPull()                               /* fallback polling while not live */
+},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&syncUrl&&auth){requestPull();if(!es||!esOk)startStream()}});
+window.addEventListener("online",()=>{updateSyncText();if(syncUrl&&auth){requestPull();startStream()}});
+window.addEventListener("offline",updateSyncText);
+
+/* LOGIN */
+function loginUI(){$("lErr").textContent="";$("lPw").value="";$("lId").value=localStorage.getItem("mcd_lastid")||"";updateSyncText()}
+$("lId").addEventListener("keydown",e=>{if(e.key==="Enter")$("lPw").focus()});
+$("lPw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+$("suPw").addEventListener("keydown",e=>{if(e.key==="Enter")doSetup()});
+function busy(b,on,label){b.disabled=on;b.textContent=label}
+function showSetup(on){$("loginForm").classList.toggle("hide",on);$("setupForm").classList.toggle("hide",!on);$("lErr").textContent="";$("suErr").textContent=""}
+function enterApp(r,id){
+ localStorage.setItem("mcd_lastid",id);
+ me={uid:auth.uid,name:r.name,role:r.role,cats:asList(r.cats),login:r.login||id};localStorage.setItem(ME_KEY,JSON.stringify(me));
+ db.calls=[];snap=blankSnap();persist();persistSnap();
+ start();setSync("sync");requestPull();startStream()}
+async function doLogin(){
+ const id=cleanId($("lId").value),pw=$("lPw").value;$("lErr").textContent="";
+ if(!id||!pw){$("lErr").textContent="Enter your login ID and password";return}
+ const b=$("lBtn");busy(b,true,"Signing in…");
+ try{
+  keepAuth(await authPost("/accounts:signInWithPassword",{email:loginEmail(id),password:pw,returnSecureToken:true}));
+  let r=null;try{r=await fj("GET",null,"/roles/"+auth.uid)}catch(e){if(e.status!==401)throw e}
+  if(!r||!r.role){endSession("This login has no access — ask the admin");return}
+  enterApp(r,id);
+ }catch(e){if(auth&&!me){auth=null;localStorage.removeItem(AUTH_KEY)}$("lErr").textContent=authMsg(e.message||String(e))}
+ finally{busy(b,false,"Sign in")}}
+async function doSetup(){
+ const name=$("suName").value.trim(),id=cleanId($("suId").value),pw=$("suPw").value;$("suErr").textContent="";
+ if(!name||!id){$("suErr").textContent="Enter your name and a login ID";return}
+ if(pw.length<6){$("suErr").textContent="Password must be at least 6 characters";return}
+ const b=$("suBtn");busy(b,true,"Creating…");
+ try{
+  keepAuth(await authPost("/accounts:signUp",{email:loginEmail(id),password:pw,returnSecureToken:true}));
+  const r={name,role:"Admin",login:id};
+  try{await fj("PUT",r,"/roles/"+auth.uid)}
+  catch(e){const t=auth.token;await authPost("/accounts:delete",{idToken:t}).catch(()=>{});auth=null;localStorage.removeItem(AUTH_KEY);
+   $("suErr").textContent=e.status===401?"An admin is already set up — ask them to add you":"Couldn't finish setup — check the internet and try again";return}
+  showSetup(false);enterApp(r,id);toast("Admin account created");
+ }catch(e){if(auth&&!me){auth=null;localStorage.removeItem(AUTH_KEY)}$("suErr").textContent=authMsg(e.message||String(e))}
+ finally{busy(b,false,"Create admin account")}}
+/* signs out on this phone and removes the cached calls */
+function endSession(msg){
+ stopStream();clearTimeout(pushT);auth=null;me=null;cur=null;
+ ["mcd_auth","mcd_me"].forEach(k=>localStorage.removeItem(k));
+ db.calls=[];db.roles={};deriveLists();snap=blankSnap();persist();persistSnap();setSync("off");
+ document.querySelectorAll(".sheet.on").forEach(x=>x.classList.remove("on"));document.body.style.overflow="";
+ $("app").classList.add("hide");$("login").classList.remove("hide");showSetup(false);loginUI();
+ if(msg)$("lErr").textContent=msg}
+function logout(){closeS("menuSheet");endSession("")}
+function openPw(){$("pw1").value="";$("pw2").value="";openS("pwSheet")}
+async function changePw(){
+ const a=$("pw1").value,c=$("pw2").value;
+ if(a.length<6)return toast("Password must be at least 6 characters");if(a!==c)return toast("The two passwords don't match");
+ const b=$("pwBtn");busy(b,true,"Saving…");
+ try{keepAuth(await authPost("/accounts:update",{idToken:await idToken(),password:a,returnSecureToken:true}));closeS("pwSheet");toast("Password changed")}
+ catch(e){toast(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(e.message)?"For safety, sign out and in again, then change it":authMsg(e.message||String(e)))}
+ finally{busy(b,false,"Save password")}}
+
+/* APP */
+function initials(n){const w=String(n||"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"";return(w.length>1?w[0][0]+w[w.length-1][0]:w[0][0]).toUpperCase()}
+function start(){
+ $("login").classList.add("hide");$("app").classList.remove("hide");
+ $("av").textContent=initials(me.name);
+ $("whoN").textContent=me.name;
+ $("whoR").textContent=me.role==="User"?(myCats()?"User · "+myCats().join(", "):"User · my calls"):me.role==="Assignee"?"Assignee · calls requested to me":me.role==="Admin"?"Admin · full access":"Manager · view only";
+ document.querySelectorAll(".mgr").forEach(e=>e.classList.toggle("hide",!seeAll()));document.querySelectorAll(".adm").forEach(e=>e.classList.toggle("hide",!isAdm()));
+ const canAdd=me.role==="User"||isAdm();
+ $("addBtn").classList.toggle("hide",!canAdd);$("nav").classList.toggle("noadd",!canAdd);
+ cat="";fillLists();render();
+}
+function myCats(){
+ if(!me||me.role!=="User"||!me.cats||!me.cats.length)return null;
+ const m=db.cats.filter(c=>me.cats.some(x=>same(x,c)));return m.length?m:null;
+}
+function catOpts(){const m=myCats();return m?(m.length===1?m:[""].concat(m)):[""].concat(db.cats)}
+function visible(){return db.calls.filter(c=>seeAll()||(me.role==="User"?(myCats()?myCats().includes(c.cat):same(c.logger,me.name)):same(c.assign,me.name)))}
+function fillLists(){
+ renderCx();
+ const users=[...new Set(db.users.map(u=>u.name).concat(db.calls.map(c=>c.logger)))].sort();
+ $("users").innerHTML=users.map(u=>`<option value="${esc(u)}">`).join("");
+ if(seeAll()){const a=$("fAsg").value,u=$("fUsr").value;
+  $("fAsg").innerHTML='<option value="">All assignees</option>'+db.assignees.map(x=>`<option>${esc(x.name)}</option>`).join("");
+  $("fUsr").innerHTML='<option value="">All users</option>'+users.map(x=>`<option>${esc(x)}</option>`).join("");
+  $("fAsg").value=a;$("fUsr").value=u}
+}
+function clearF(){$("fAsg").value="";$("fUsr").value="";render();closeS("filtSheet")}
+function sorted(a){return a.sort((x,y)=>isTop(y)-isTop(x)||(x.status==="Resolved")-(y.status==="Resolved")||overdue(y)-overdue(x)||PR[x.priority]-PR[y.priority]||ST[x.status]-ST[y.status]||(x.status==="Resolved"?y.resolvedAt-x.resolvedAt:x.created-y.created))}
+function splitDesc(t){t=String(t||"").trim();if(t.length<=35)return[t,""];let i=t.lastIndexOf(" ",35);if(i<=0)i=35;return[t.slice(0,i).trim(),t.slice(i).trim()]}
+function render(){
+ if(!me)return;
+ renderCx();
+ const q=$("q").value.toLowerCase(),fa=seeAll()?$("fAsg").value:"",fu=seeAll()?$("fUsr").value:"";
+ $("fDot").classList.toggle("hide",!(fa||fu));
+ const V=visible().filter(c=>(!cat||c.cat===cat)&&(!fa||c.assign===fa)&&(!fu||c.logger===fu));
+ let L=V.filter(c=>{
+  if(stF){if(stF==="Critical")return c.status!=="Resolved"&&c.priority==="Critical";if(stF==="Overdue")return overdue(c);if(stF==="Approval")return c.approval==="Pending";return c.status===stF}
+  if(tab==="Active")return c.status!=="Resolved";if(tab!=="All")return c.status===tab;return true})
+ .filter(c=>!q||(c.no+" "+c.title+" "+c.logger+" "+c.loc+" "+c.assign+" "+c.cat).toLowerCase().includes(q));
+ sorted(L);
+ $("secT").textContent=stF==="Approval"?"Awaiting approval":(stF||tab)+(stF||tab==="All"?" calls":tab==="Active"?" calls":"");
+ $("secN").textContent=L.length;
+ $("list").innerHTML=L.length?L.map(c=>{const n=c.log.filter(m=>!m.sys).length,od=overdue(c),sd=splitDesc(c.desc);return`
+  <div class="card ${c.priority}${isTop(c)?" toppri":""}" onclick="openDet('${c.id}')">
+   <div class="r1"><span class="ttl" style="margin:0;font-weight:700;min-width:0">#${c.no} · ${esc(c.cat)} · ${esc(c.loc)||"—"}</span><span class="sp"></span>${isTop(c)?'<span class="pill tp"><span class="tpdot"></span>Top priority</span>':`<span class="pill p-${c.priority}">${c.priority}</span>`}</div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:6px"><div class="ttl" style="flex:1;min-width:0;margin:0">${esc(c.title)}</div><span style="font-size:12.5px;color:var(--mute);white-space:nowrap;text-align:right;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis">👤 ${esc(c.logger)}</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:4px"><div style="flex:1;min-width:0;font-size:13.5px;color:var(--mute);overflow-wrap:anywhere">${esc(sd[0])||"&nbsp;"}</div><span style="font-size:12.5px;color:var(--mute);white-space:nowrap;text-align:right;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis">🔧 ${esc(c.assign)}</span></div>
+   ${sd[1]?`<div style="font-size:13.5px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere">${esc(sd[1])}</div>`:""}
+   <div style="display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:12.5px;color:var(--mute)"><span>${c.status==="Resolved"?"Resolved":"Pending since"}: <b style="color:var(--ink)">${dshort(c.status==="Resolved"&&c.resolvedAt?c.resolvedAt:c.created)}</b></span>${c.status==="Resolved"?"":c.resBy?`<span>Resolution by: <b style="color:${Date.now()>c.resBy?"var(--crit)":"var(--ink)"}">${dshort(c.resBy)}</b></span>`:`<span style="color:#b45309;font-weight:600">Resolution by: ${me.role==="Assignee"?"enter date ›":"awaiting date"}</span>`}</div>
+   ${apStrip(c)}
+   ${isTop(c)?`<div class="topband"><span><span class="tpdot"></span>Immediate response needed</span><span class="by">Flagged by <b>${esc(c.top.by)}</b></span></div>`:""}
+  </div>`}).join(""):`<div class="empty"><i>📭</i>No calls here${(me.role==="User"||isAdm())?"<br>Tap ＋ to log a new call":""}</div>`;
+ const need=me.role==="Assignee"?V.filter(c=>c.status!=="Resolved"&&!c.resBy).length:0;
+ $("resBanner").classList.toggle("hide",!need);$("resBanner").textContent=need?`⏰ ${need} call${need>1?"s need":" needs"} your resolution date — tap a call and enter the date`:"";
+ const A=V.filter(c=>c.status!=="Resolved");
+ $("sOpen").textContent=A.filter(c=>c.status==="Open").length;
+ $("sWip").textContent=A.filter(c=>c.status==="In Progress").length;
+ $("sCrit").textContent=A.filter(c=>c.priority==="Critical").length;
+ $("sOver").textContent=A.filter(overdue).length;
+ $("sAp").textContent=V.filter(c=>c.approval==="Pending").length;
+}
+document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nv").forEach(x=>x.classList.remove("on"));b.classList.add("on");tab=b.dataset.t;stF="";markStats();render();scrollTo(0,0)});
+document.querySelectorAll(".stat").forEach(b=>b.onclick=()=>{stF=stF===b.dataset.s?"":b.dataset.s;markStats();render()});
+function markStats(){document.querySelectorAll(".stat").forEach(b=>b.classList.toggle("on",b.dataset.s===stF))}
+
+/* CATEGORY DROPDOWN */
+const CC=["#3b82f6","#8b5cf6","#0d9488","#f59e0b","#ec4899","#64748b"];
+const ccol=c=>{const i=db.cats.indexOf(c);return i<0?"#0f172a":CC[i%CC.length]};
+function renderCx(){
+ if(!me)return;
+ const opts=catOpts();if(cat&&!opts.includes(cat))cat="";if(!opts.includes(cat))cat=opts[0];
+ const A=visible().filter(c=>c.status!=="Resolved");
+ const n=c=>c?A.filter(x=>x.cat===c).length:A.length;
+ $("cxName").textContent=cat||"ALL";
+ $("cxSz").textContent=["ALL"].concat(opts.filter(Boolean)).sort((a,b)=>b.length-a.length)[0];
+ $("cxCnt").textContent=n(cat);
+ const m=$("cxMono");m.textContent=cat?cat[0].toUpperCase():"◎";
+ m.style.background=cat?ccol(cat):"";
+ $("cxMenu").innerHTML='<div class="cxh">Filter by category</div>'+opts.map(c=>
+  `<button class="cxi ${c===cat?"on":""}" role="option" data-c="${esc(c)}" style="--ci:${c?ccol(c):"#0f172a"}">
+   <span class="cxm">${c?esc(c[0].toUpperCase()):"◎"}</span><span class="nm">${c?esc(c):"ALL"}</span>
+   <span class="ct">${n(c)}</span><span class="ck"></span></button>`).join("");
+}
+function toggleCx(f){
+ const o=f===undefined?!$("cx").classList.contains("open"):f;
+ $("cx").classList.toggle("open",o);$("cxBg").classList.toggle("on",o);$("cxBtn").setAttribute("aria-expanded",o);
+}
+$("cxMenu").addEventListener("click",e=>{const b=e.target.closest(".cxi");if(!b)return;cat=b.dataset.c;toggleCx(false);render()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleCx(false)});
+
+
+/* SHEETS */
+function openS(id){$(id).classList.add("on");document.body.style.overflow="hidden"}
+function closeS(id){$(id).classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
+document.querySelectorAll(".sheet").forEach(s=>s.onclick=e=>{if(e.target===s)closeS(s.id)});
+
+/* APPROVAL */
+function apStrip(c){
+ if(!c.approval||c.approval==="Approved")return"";
+ const t={Pending:"⏳ Awaiting admin approval",Approved:"✓ Entered in books"+(c.apBy?" · "+esc(c.apBy):""),Rejected:"✕ Rejected"+(c.apBy?" by "+esc(c.apBy):"")}[c.approval];
+ return`<div class="ap-line ap-${c.approval}">${t}</div>`}
+function toggleAp(){nApv=!nApv;$("nAp").classList.toggle("on",nApv)}
+function apDecide(v,text,note){if(!isAdm()&&!(v==="Pending"&&me&&me.role==="User"))return;cur.approval=v;cur.apBy=v==="Pending"?"":me.name;cur.apAt=v==="Pending"?null:Date.now();cur.apNote=note||"";sys(text);commit()}
+function apApprove(){apDecide("Approved",`Approved by ${me.name} — entered into books`)}
+function apReject(){const r=prompt("Reason for rejection (optional)");if(r===null)return;const n=r.trim();apDecide("Rejected",`Rejected by ${me.name}`+(n?`: ${n}`:""),n)}
+function apPending(t){apDecide("Pending",t||"Sent back for approval")}
+function apBlock(c){
+ const mgr=isAdm(),ap=c.approval;
+ if(!ap)return mgr?`<button class="btn ghost" onclick="apPending('Sent for admin approval')">Send for approval</button>`:"";
+ const ttl={Pending:"Awaiting admin approval",Approved:"Approved — entered into books",Rejected:"Rejected by admin"}[ap];
+ const sub=ap==="Pending"?"Not yet entered into the books":`By ${esc(c.apBy)} · ${fmt(c.apAt)}${c.apNote?"\n"+esc(c.apNote):""}`;
+ let btn="";
+ if(mgr&&ap==="Pending")btn=`<div class="grid2"><button class="btn ghost red" onclick="apReject()">Reject</button><button class="btn green" onclick="apApprove()">Approve</button></div>`;
+ else if(mgr)btn=`<button class="btn ghost" onclick="apPending('Approval reset to pending')">Move back to pending</button>`;
+ else if(ap==="Rejected"&&me.role==="User"&&same(c.logger,me.name))btn=`<button class="btn ghost" onclick="apPending('Resubmitted for approval')">Resubmit for approval</button>`;
+ return`<div class="apbox ap-${ap}"><b>${ttl}</b><small>${sub}</small>${btn}</div>`}
+
+/* NEW CALL */
+function segBuild(id,items,set){
+ $(id).innerHTML=items.map(i=>`<button>${esc(i)}</button>`).join("");
+ [...$(id).children].forEach((b,k)=>b.onclick=()=>{[...$(id).children].forEach(x=>x.classList.remove("on"));b.classList.add("on");set(items[k])});
+}
+document.querySelectorAll("#nPri button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nPri button").forEach(x=>x.classList.remove("on"));b.classList.add("on");pri=b.dataset.p;slaHint()});
+function slaHint(){$("slaHint").textContent=`Target fix time: ${SLA[pri]<24?SLA[pri]+" hours":SLA[pri]/24+" day(s)"}`}
+function openNew(){
+ ["nTitle","nDesc","nLoc","nPhone"].forEach(i=>$(i).value="");
+ const hasM=db.machines.length>0;$("nLocSel").classList.toggle("hide",!hasM);$("nLoc").classList.toggle("hide",hasM);
+ $("nLocSel").innerHTML='<option value="">Select machine…</option>'+db.machines.map(m=>`<option>${esc(m)}</option>`).join("");$("nLocSel").value="";nCat="";nAsg="";nApv=!isAdm();$("nAp").classList.toggle("on",nApv);
+ const mgr=isAdm();$("nLogger").value=mgr?"":me.name;$("nLogger").readOnly=!mgr;
+ const mc=myCats()||db.cats;
+ if(mc.length===1){nCat=mc[0];$("nCatBox").classList.add("hide");$("nCatAuto").classList.remove("hide");$("nCatTxt").value=mc[0]}
+ else{$("nCatBox").classList.remove("hide");$("nCatAuto").classList.add("hide");$("nCat").className="seg "+(mc.length===2?"c2":"c3");segBuild("nCat",mc,v=>nCat=v)}
+ $("nAsgSel").innerHTML='<option value="">Select who to request…</option>'+db.assignees.map(a=>`<option>${esc(a.name)}</option>`).join("");$("nAsgSel").value="";
+ slaHint();openS("newSheet");
+}
+async function saveNew(){
+ const t=$("nTitle").value.trim(),lg=isAdm()?$("nLogger").value.trim():me.name;
+ nAsg=$("nAsgSel").value;
+ if(!nCat)return toast("Choose a category");if(!locVal())return toast(db.machines.length?"Choose the machine":"Enter the machine name");if(!t)return toast("Describe the issue");
+ if(!nAsg)return toast("Choose who to request");if(!lg)return toast("Enter the name of the user");
+ if(syncUrl)await pull();
+ const now=Date.now();
+ const c={id:"c"+now,no:++db.seq,cat:nCat,title:t,desc:$("nDesc").value.trim(),loc:locVal(),
+  logger:lg,phone:$("nPhone").value.trim(),assign:nAsg,priority:pri,status:"Open",created:now,updated:now,resolvedAt:null,resBy:null,
+  approval:nApv?"Pending":null,apBy:"",apAt:null,apNote:"",
+  log:[{by:me.name,role:me.role,at:now,sys:true,text:`Call logged · ${nCat} · ${pri} · requested to ${nAsg}`+(nApv?" · sent for admin approval":"")}]};
+ db.calls.push(c);save();closeS("newSheet");fillLists();render();toast(`Call #${c.no} sent to ${nAsg}`);
+}
+
+/* DETAIL */
+function openDet(id){editing=false;cur=db.calls.find(c=>c.id===id);$("mTxt").value="";$("mTxt").style.height="";drawDet();openS("detSheet")}
+function drawDet(){
+ const c=cur,canWork=me.role==="Assignee"||isAdm(),mgr=isAdm(),od=overdue(c);
+ $("replyBar").classList.toggle("hide",isObs());
+ $("dNo").textContent="Call #"+c.no;
+ const statusCtl=canWork
+  ?`<label>Status</label><div class="seg c3">${Object.keys(ST).map(s=>`<button class="${c.status===s?"on":""}" onclick="setStatus('${s}')">${s}</button>`).join("")}</div>`
+  :(me.role==="User"&&c.status==="Resolved"?`<button class="btn ghost" onclick="setStatus('Open','Reopened by user — not fixed')">Not fixed? Reopen</button>`:"");
+ const apb=apBlock(c),top=isTop(c);
+ const topBlk=top?`<div class="topnote"><b><span class="tpdot"></span>Immediate response needed</b><small>Flagged by ${esc(c.top.by)}</small></div>`:"";
+ const topBtn=isObs()&&c.status!=="Resolved"?(top?`<button class="btn ghost" style="margin-top:10px" onclick="topOff()">Remove Top Priority</button>`:`<button class="btn tpbtn" style="margin-top:12px" onclick="topOn()">Mark as top priority</button>`):"";
+ const blk=(mgr&&editing)?editForm(c):` <div class="dtl">${esc(c.title)}</div>
+ ${c.desc?`<div class="desc">${esc(c.desc)}</div>`:""}
+ <div class="info">
+  <div><small>Logged by</small><b>${esc(c.logger)}</b></div>
+  <div><small>Contact</small><b>${c.phone?`<a href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a>`:"—"}</b></div>
+  <div><small>Resolution by</small><b>${c.resBy?dshort(c.resBy):"Awaiting assignee"}</b></div>
+  <div><small>Person in charge</small><b>${esc(c.assign)}</b></div>
+  <div><small>Machine name</small><b>${esc(c.loc)||"—"}</b></div>
+  <div><small>Logged at</small><b>${fmt(c.created)}</b></div>
+  <div><small>${c.resolvedAt?"Resolved":"Target by"}</small><b class="${od?"over":""}">${c.resolvedAt?fmt(c.resolvedAt):fmt(due(c))}</b></div>
+ </div>
+ ${mgr?`<button class="btn ghost" style="margin-top:10px" onclick="startEdit()">✎ Edit details</button>`:""}`;
+ $("det").innerHTML=`
+ <div class="r1" style="margin-top:12px;flex-wrap:wrap"><span class="pill cat">${esc(c.cat)}</span>${isTop(c)?'<span class="pill tp"><span class="tpdot"></span>Top priority</span>':`<span class="pill p-${c.priority}">${c.priority}</span>`}<span class="pill ${sCls(c.status)}">${c.status}</span>${od?'<span class="pill p-Critical">Overdue</span>':""}</div>
+ ${topBlk}${topBtn}
+ ${blk}
+ ${apb}
+ ${canWork&&c.status!=="Resolved"?`<div style="margin-top:12px;padding:10px 12px;border-radius:12px;${c.resBy?"border:1px solid var(--line)":"border:1px solid #fde68a;background:#fffbeb"}"><label style="margin-top:0">${c.resBy?"Resolution by":"⏰ Enter the date you will resolve this"}</label><div class="grid2"><input type="date" id="rbDate" value="${c.resBy?toDateVal(c.resBy):""}" min="${toDateVal(Date.now())}"><button class="btn" style="margin:0" onclick="setResBy()">${c.resBy?"Update date":"Save date"}</button></div></div>`:""}
+ ${statusCtl}
+ ${mgr?`<div class="grid2">
+  <div><label>Priority</label><select onchange="setField('priority',this.value)">${Object.keys(PR).map(p=>`<option ${c.priority===p?"selected":""}>${p}</option>`).join("")}</select></div>
+  <div><label>Reassign</label><select onchange="setField('assign',this.value)">${db.assignees.map(a=>`<option ${c.assign===a.name?"selected":""}>${esc(a.name)}</option>`).join("")}</select></div>
+ </div>`:""}
+ <label>Correspondence</label>
+ <div>${c.log.map(m=>`<div class="msg ${m.sys?"sys":""}"><div class="h"><b>${esc(m.by)}</b><small>${m.role||""} · ${fmt(m.at)}</small></div><p>${esc(m.text)}</p></div>`).join("")}</div>
+ ${mgr?`<button class="btn ghost red" onclick="delCall()">Delete call</button>`:""}`;
+}
+
+function editForm(c){
+ const cats=db.cats.includes(c.cat)?db.cats:[c.cat,...db.cats];
+ return`<label>Category</label><select id="eCat">${cats.map(k=>`<option ${k===c.cat?"selected":""}>${esc(k)}</option>`).join("")}</select>
+ <label>Issue</label><input id="eTitle" value="${esc(c.title)}">
+ <label>Details</label><textarea id="eDesc" rows="3">${esc(c.desc)}</textarea>
+ <div class="grid2"><div><label>Machine name</label>${db.machines.length?`<select id="eLoc">${machineOpts(c.loc).map(m=>`<option ${m===c.loc?"selected":""}>${esc(m)}</option>`).join("")}</select>`:`<input id="eLoc" value="${esc(c.loc)}">`}</div><div><label>Contact</label><input id="ePhone" type="tel" inputmode="tel" value="${esc(c.phone)}"></div></div>
+ <label>Logged by</label><input id="eLogger" list="users" value="${esc(c.logger)}">
+ <div class="grid2" style="margin-top:12px"><button class="btn ghost" style="margin:0" onclick="cancelEdit()">Cancel</button><button class="btn" style="margin:0" onclick="saveEdit(false)">Save changes</button></div>
+ ${c.approval==="Pending"?`<button class="btn green" style="margin-top:8px" onclick="saveEdit(true)">Save &amp; approve</button>`:""}`}
+function startEdit(){editing=true;drawDet()}
+function cancelEdit(){editing=false;drawDet()}
+async function saveEdit(approve){if(!isAdm())return;
+ const v={cat:$("eCat").value,title:$("eTitle").value.trim(),desc:$("eDesc").value.trim(),loc:$("eLoc").value.trim(),phone:$("ePhone").value.trim(),logger:$("eLogger").value.trim()};
+ if(!v.title)return toast("Issue can't be empty");if(!v.logger)return toast("Logged by can't be empty");
+ if(syncUrl)await pull();
+ const lab={cat:"Category",title:"Issue",desc:"Details",loc:"Machine name",phone:"Contact",logger:"Logged by"},cut=t=>t.length>40?t.slice(0,40)+"…":(t||"(blank)"),ch=[];
+ for(const k of Object.keys(v)){if((cur[k]||"")!==v[k]){ch.push(`${lab[k]}: ${cut(cur[k]||"")} → ${cut(v[k])}`);cur[k]=v[k]}}
+ editing=false;
+ if(ch.length)sys("Edited by "+me.name+" — "+ch.join("; "));
+ if(approve)apDecide("Approved",`Approved by ${me.name} — entered into books`);
+ else if(ch.length)commit();else drawDet();
+}
+const dshort=t=>new Date(t).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+const toDateVal=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function setResBy(){if(isObs()||(me&&me.role==="User"))return;
+ const v=$("rbDate").value;if(!v)return toast("Pick the resolution date");
+ const t=new Date(v+"T23:59:00").getTime();if(cur.resBy===t)return toast("Date unchanged");
+ sys(`Resolution date ${cur.resBy?"changed to":"set to"} ${dshort(t)} by ${me.name}`);cur.resBy=t;commit()}
+function topOn(){if(!isObs()||!cur||cur.status==="Resolved")return;if(!confirm("Mark call #"+cur.no+" as TOP PRIORITY — immediate response needed?"))return;
+ cur.top={by:me.name,at:Date.now()};sys(`⚡ TOP PRIORITY — immediate response needed (requested by ${me.name})`);commit()}
+function topOff(){if(!isObs()||!cur)return;cur.top=null;sys(`Top Priority removed by ${me.name}`);commit()}
+function sys(text){cur.log.push({by:me.name,role:me.role,at:Date.now(),sys:true,text});cur.updated=Date.now()}
+function setStatus(s,note){if(isObs())return;if(cur.status===s)return;sys(note||`Status: ${cur.status} → ${s}`);cur.status=s;cur.resolvedAt=s==="Resolved"?Date.now():null;commit()}
+function setField(f,v){if(!isAdm())return;if(cur[f]===v)return;sys(f==="priority"?`Priority: ${cur.priority} → ${v}`:`Reassigned: ${cur.assign} → ${v}`);cur[f]=v;commit()}
+function addMsg(){if(isObs())return;const t=$("mTxt").value.trim();if(!t)return;cur.log.push({by:me.name,role:me.role,at:Date.now(),text:t});
+ if(me.role==="Assignee"&&cur.status==="Open"){cur.status="In Progress";sys("Status: Open → In Progress (auto)")}
+ $("mTxt").value="";$("mTxt").style.height="";commit();const pb=$("det");pb.scrollTop=pb.scrollHeight}
+function commit(){save();drawDet();fillLists();render();toast("Saved")}
+function delCall(){if(!isAdm())return;if(!confirm("Delete call #"+cur.no+"?"))return;db.calls=db.calls.filter(c=>c!==cur);save();closeS("detSheet");fillLists();render()}
+
+/* SETTINGS / EXPORT */
+function openSet(){$("setSync").value=syncUrl;updateSyncText();$("setCat").value=db.cats.join("\n");$("setMach").value=db.machines.join("\n");$("apCatBox").classList.toggle("hide",$("apRole").value!=="User");renderPeople();openS("setSheet");requestPull()}
+const ROLE_ORDER={Admin:0,Manager:1,Assignee:2,User:3};
+function renderPeople(){
+ const P=[...db.people].sort((a,b)=>(ROLE_ORDER[a.role]??9)-(ROLE_ORDER[b.role]??9)||a.name.localeCompare(b.name));
+ $("pplList").innerHTML=P.length?P.map(p=>`<div class="prow"><div class="pi"><b>${esc(p.name)}</b><small>${esc(p.role)} · login: ${esc(p.login||"—")}${p.role==="User"?" · "+(p.cats.length?esc(p.cats.join(", ")):"all categories"):""}</small></div>`+
+  (p.uid===me.uid?'<span class="pme">You</span>':`<div class="pa"><select onchange="setPersonRole('${p.uid}',this.value)">${Object.keys(ROLE_ORDER).map(r=>`<option ${r===p.role?"selected":""}>${r}</option>`).join("")}</select>${p.role==="User"?`<button class="pbtn" onclick="editPersonCats('${p.uid}')">Categories</button>`:""}<button class="pbtn red" onclick="removePerson('${p.uid}')">Remove</button></div>`)+
+  `</div>`).join(""):'<div class="hint">No one added yet</div>'}
+function catsFrom(txt){const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,""),out=[];
+ for(const r of String(txt||"").split(",").map(x=>x.trim()).filter(Boolean)){const f=db.cats.find(k=>norm(k)===norm(r));if(!f)return{bad:r};if(!out.includes(f))out.push(f)}return out}
+async function addPerson(){
+ if(!isAdm())return;
+ const name=$("apName").value.trim(),role=$("apRole").value,id=cleanId($("apId").value),pw=$("apPw").value;
+ if(!name)return toast("Enter the person's name");if(!id)return toast("Enter a login ID");if(pw.length<6)return toast("Password must be at least 6 characters");
+ const cats=role==="User"?catsFrom($("apCats").value):[];if(cats.bad)return toast("Unknown category: "+cats.bad);
+ const b=$("apBtn");busy(b,true,"Adding…");
+ try{
+  const j=await authPost("/accounts:signUp",{email:loginEmail(id),password:pw,returnSecureToken:true});
+  const r={name,role,login:id};if(cats.length)r.cats=cats;
+  try{await fj("PUT",r,"/roles/"+j.localId)}
+  catch(e){await authPost("/accounts:delete",{idToken:j.idToken}).catch(()=>{});throw new Error(e.status===401?"Only an admin can add people":"Couldn't save — check the internet and try again")}
+  db.roles[j.localId]=r;deriveLists();persist();renderPeople();fillLists();
+  ["apName","apId","apPw","apCats"].forEach(i=>$(i).value="");
+  toast(`${name} added · login ID: ${id}`);
+ }catch(e){toast(authMsg(e.message||String(e)))}
+ finally{busy(b,false,"Add person")}}
+async function setPersonRole(uid,role){
+ if(!isAdm()||!db.roles[uid])return;
+ try{await fj("PATCH",{role},"/roles/"+uid);db.roles[uid].role=role;deriveLists();persist();renderPeople();fillLists();toast(db.roles[uid].name+" is now "+role)}
+ catch(e){toast("Couldn't change the role");renderPeople()}}
+async function editPersonCats(uid){
+ const p=db.roles[uid];if(!isAdm()||!p)return;
+ const v=prompt(`Categories for ${p.name}, separated by commas (leave empty for all):`,asList(p.cats).join(", "));if(v===null)return;
+ const cats=catsFrom(v);if(cats.bad)return toast("Unknown category: "+cats.bad);
+ try{await fj("PUT",cats.length?cats:null,"/roles/"+uid+"/cats");if(cats.length)p.cats=cats;else delete p.cats;deriveLists();persist();renderPeople();toast("Categories saved")}
+ catch(e){toast("Couldn't save the categories")}}
+async function removePerson(uid){
+ const p=db.roles[uid];if(!isAdm()||!p)return;
+ if(!confirm(`Remove ${p.name}? They are signed out on every phone and can no longer use the app.`))return;
+ try{await fj("DELETE",null,"/roles/"+uid);delete db.roles[uid];deriveLists();persist();renderPeople();fillLists();toast(p.name+" removed")}
+ catch(e){toast("Couldn't remove — check the internet")}}
+async function saveSet(){
+ if(!isAdm())return;
+ const ct=$("setCat").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ if(!ct.length)return toast("Add at least one category");
+ const mc=[];$("setMach").value.split("\n").map(s=>s.trim()).filter(Boolean).forEach(m=>{if(!mc.some(x=>same(x,m)))mc.push(m)});
+ db.cats=ct;db.machines=mc;persist();fillLists();render();closeS("setSheet");
+ syncBusy=false;clearTimeout(pushT);await push();
+ toast(syncState==="ok"?"Settings saved & shared":"Saved — will share when back online")}
+function wipe(){if(confirm(syncUrl?"Delete ALL calls for everyone, on every device?":"Delete ALL calls permanently?")){db.calls=[];db.seq=1000;save();fillLists();render();closeS("setSheet")}}
+function exportCSV(){
+ const h=["Call No","Category","Issue","Machine","Logged By","Contact","Person in Charge","Priority","Status","Logged At","Target By","Resolved At","Approval","Approved/Rejected By","Decision At","Approval Note","Correspondence"];
+ const r=sorted([...db.calls]).map(c=>[c.no,c.cat,c.title,c.loc,c.logger,c.phone,c.assign,c.priority,c.status,fmt(c.created),fmt(due(c)),c.resolvedAt?fmt(c.resolvedAt):"",c.approval==="Approved"?"Approved — in books":(c.approval||"Not required"),c.apBy||"",c.apAt?fmt(c.apAt):"",c.apNote||"",c.log.map(m=>`[${fmt(m.at)}] ${m.by}: ${m.text}`).join(" | ")]);
+ const csv=[h,...r].map(x=>x.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ deliverFile("maintenance-calls-"+new Date().toISOString().slice(0,10)+".csv","\ufeff"+csv,"text/csv","Exported")}
+
+setupNative();
+if(me&&auth){start();setSync("sync");requestPull();startStream()}else{me=null;loginUI();setSync("off")}
+setInterval(render,60000);
+</script>
+</body>
+</html>

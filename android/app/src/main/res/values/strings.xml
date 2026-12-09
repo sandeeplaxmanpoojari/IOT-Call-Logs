@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Call Desk</string>
+    <string name="title_activity_main">Call Desk</string>
+    <string name="package_name">com.calldesk.maintenance</string>
+    <string name="custom_url_scheme">com.calldesk.maintenance</string>
+</resources>

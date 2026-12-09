@@ -1,0 +1,28 @@
+{
+  "name": "call-desk",
+  "version": "1.0.0",
+  "description": "Maintenance Call Desk mobile app (Android & iOS)",
+  "scripts": {
+    "build": "node scripts/build-web.mjs && cap sync",
+    "build:android": "node scripts/build-web.mjs && cap sync android && cap open android",
+    "build:ios": "node scripts/build-web.mjs && cap sync ios && cap open ios"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.1.1",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capgo/capacitor-printer": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
+    "javascript-obfuscator": "^5.12.0"
+  }
+}
