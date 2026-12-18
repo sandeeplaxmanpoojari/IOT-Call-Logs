@@ -1,1 +1,37 @@
+{
+  "name": "call-desk-desktop",
+  "productName": "Call Desk",
+  "version": "1.0.0",
+  "description": "Maintenance Call Desk for Windows",
+  "author": "Call Desk",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.calldesk.desktop",
+    "productName": "Call Desk",
+    "directories": { "output": "release" },
+    "files": ["main.js", "preload.js", "prompt.html", "icon.png", "app/**/*"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.png",
+      "artifactName": "CallDesk-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Call Desk"
+    }
+  }
+}
 
