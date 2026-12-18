@@ -1,1 +1,46 @@
+name: Build Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build the app page (adds the Firebase key, scrambles the code)
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        run: |
+          npm ci
+          node scripts/build-web.mjs --require-key
+          rm -rf desktop/app
+          cp -r dist desktop/app
+          test -f desktop/app/index.html
+
+      - name: Make the Windows installer
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+          npx electron-builder --win --publish never
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: CallDesk-Windows-${{ github.run_number }}
+          path: desktop/release/*.exe
 
