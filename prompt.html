@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Call Desk</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",-apple-system,Roboto,sans-serif;background:#fff;color:#0f172a;padding:18px 20px;display:flex;flex-direction:column;height:100vh}
+p{font-size:14px;line-height:1.45;margin-bottom:12px;white-space:pre-wrap}
+input{font:inherit;font-size:15px;width:100%;height:42px;padding:0 12px;border:1px solid #e6e8ec;border-radius:10px;outline:none}
+input:focus{border-color:#2563eb}
+.b{display:flex;gap:10px;justify-content:flex-end;margin-top:auto}
+button{font:inherit;font-size:14px;font-weight:600;height:38px;min-width:96px;border-radius:10px;cursor:pointer}
+.c{background:#fff;border:1px solid #e6e8ec;color:#0f172a}
+.o{background:#2563eb;border:none;color:#fff}
+</style>
+</head>
+<body>
+<p id="m"></p>
+<input id="v" autocomplete="off">
+<div class="b"><button class="c" id="cancel">Cancel</button><button class="o" id="ok">OK</button></div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('m').textContent = q.get('m') || '';
+const v = document.getElementById('v');
+v.value = q.get('d') || '';
+v.focus(); v.select();
+const send = (val) => { document.title = 'RESULT:' + JSON.stringify(val); };
+document.getElementById('ok').onclick = () => send(v.value);
+document.getElementById('cancel').onclick = () => send(null);
+addEventListener('keydown', (e) => { if (e.key === 'Enter') send(v.value); if (e.key === 'Escape') send(null); });
+</script>
+</body>
+</html>
